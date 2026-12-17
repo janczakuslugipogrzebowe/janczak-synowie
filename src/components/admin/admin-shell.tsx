@@ -8,6 +8,7 @@ import { auth } from "@/lib/firebase/client";
 import { notify } from "@/components/ui/toast-provider";
 import {
   TbBuildingEstate,
+  TbSearch,
   TbListDetails,
   TbExternalLink,
   TbLogout,
@@ -47,6 +48,7 @@ const mainNav = [
   { href: "/admin/obituaries", label: "Nekrologi", Icon: TbFileText },
   { href: "/admin/documents", label: "Dokumenty", Icon: TbFileText },
   { href: "/admin/gallery", label: "Galeria", Icon: TbPhoto },
+  { href: "/admin/seo", label: "SEO", Icon: TbSearch },
 ];
 
 function SiteTree({ pathname, onNavigate }: { pathname: string; onNavigate: () => void }) {

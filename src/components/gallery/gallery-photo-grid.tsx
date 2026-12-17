@@ -1,13 +1,21 @@
 "use client";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import ManagedImage from "@/components/seo/managed-image";
 import { TbArrowLeft, TbArrowRight, TbX } from "react-icons/tb";
 import type { GalleryPhoto } from "@/lib/gallery/schema";
 const subscribe = () => () => {};
 const client = () => true;
 const server = () => false;
-export default function GalleryPhotoGrid({ photos }: { photos: GalleryPhoto[] }) {
+export default function GalleryPhotoGrid({
+  photos,
+  seoSource,
+  eagerFirst = false,
+}: {
+  photos: GalleryPhoto[];
+  seoSource?: string;
+  eagerFirst?: boolean;
+}) {
   const [selected, setSelected] = useState<number | null>(null);
   const hydrated = useSyncExternalStore(subscribe, client, server);
   useEffect(() => {
@@ -36,11 +44,14 @@ export default function GalleryPhotoGrid({ photos }: { photos: GalleryPhoto[] })
             onClick={() => setSelected(index)}
             className="group relative aspect-[1.4/1] cursor-zoom-in overflow-hidden rounded-xl border border-[#dbcba8] bg-[#e5dbcd] text-left shadow-[10px_13px_25px_-23px_rgba(17,26,19,.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#b18f58]"
           >
-            <Image
+            <ManagedImage
+              source={seoSource ?? `gallery-photo:${photo.id}`}
               src={photo.imageUrl}
               alt={photo.alt}
               fill
-              sizes="(min-width:1600px) 24vw, (min-width:1024px) 30vw, (min-width:640px) 44vw, 90vw"
+              loading={eagerFirst && index < 2 ? "eager" : "lazy"}
+              fetchPriority={eagerFirst && index === 0 ? "high" : "auto"}
+              sizes="(min-width:2560px) 21vw, (min-width:1920px) 22vw, (min-width:1024px) 30vw, (min-width:640px) 44vw, 90vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
             />
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#101d16]/80 to-transparent px-5 pb-4 pt-10 font-display text-xl text-white">
@@ -76,7 +87,8 @@ export default function GalleryPhotoGrid({ photos }: { photos: GalleryPhoto[] })
                 <TbX size={22} />
               </button>
               <div className="relative flex max-h-[77dvh] w-full items-center justify-center">
-                <Image
+                <ManagedImage
+                  source={seoSource ?? `gallery-photo:${photos[selected].id}`}
                   src={photos[selected].imageUrl}
                   alt={photos[selected].alt}
                   width={1700}

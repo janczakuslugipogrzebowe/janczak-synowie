@@ -9,7 +9,7 @@ import {
 
 test("defaults keep approved florist texts and image path", () => {
   assert.deepEqual(parseHomeFlorist(DEFAULT_HOME_FLORIST), DEFAULT_HOME_FLORIST);
-  assert.equal(DEFAULT_HOME_FLORIST.imageUrl, "/kwiaciarnia-home.png");
+  assert.equal(DEFAULT_HOME_FLORIST.imageUrl, "/kwiaciarnia-home.webp");
   assert.equal(DEFAULT_HOME_FLORIST.features.length, 3);
   assert.equal(DEFAULT_HOME_FLORIST.buttonHref, "/oferta#kwiaciarnia");
 });
@@ -32,7 +32,7 @@ test("all proportions and photo controls are bounded", () => {
   assert.equal(parseHomeFlorist({ ...DEFAULT_HOME_FLORIST, descriptionScale: 112 }).descriptionScale, 112);
 });
 test("photographs restricted to local paths or public Vercel Blob", () => {
-  assert.equal(safeFloristImage("/kwiaciarnia-home.png"), true);
+  assert.equal(safeFloristImage("/kwiaciarnia-home.webp"), true);
   assert.equal(safeFloristImage("https://img.public.blob.vercel-storage.com/a.webp"), true);
   assert.equal(safeFloristImage("//attacker.test/a.png"), false);
   assert.equal(safeFloristImage("/../secrets.png"), false);

@@ -28,7 +28,7 @@ export default function GalleryAlbumsManager({
       slug: `album-${crypto.randomUUID().slice(0, 8)}`,
       title: "Nowy album",
       description: "",
-      coverUrl: "/galeria1-home.png",
+      coverUrl: "/galeria1-home.webp",
       order: albums.length,
       published: false,
     };
@@ -165,7 +165,7 @@ export default function GalleryAlbumsManager({
                 onChange={(e) => update({ description: e.target.value })}
               />
             </Field>
-            <Field label="Zdjęcie okładki" hint="Wpisz adres zdjęcia, np. /galeria1-home.png.">
+            <Field label="Zdjęcie okładki" hint="Wpisz adres zdjęcia, np. /galeria1-home.webp.">
               <input
                 className={fieldClass}
                 value={current.coverUrl}

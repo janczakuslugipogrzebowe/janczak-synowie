@@ -41,8 +41,8 @@ test("deep link opens its target without closing other drawers or creating dupli
 
 test("public explorer uses independent toggles rather than closing a previous selection", () => {
   const source = readFileSync(resolve(projectRoot, "src/components/offer/offer-explorer.tsx"), "utf8");
-  assert.match(source, /setExpandedByCategory\(previous\s*=>\s*toggleOfferService\(/);
+  assert.match(source, /setExpandedByCategory\(\(?previous\)?\s*=>\s*toggleOfferService\(/);
   assert.match(source, /const isOpen\s*=\s*openIds\.includes\(item\.id\)/);
-  assert.match(source, /setExpandedByCategory\(previous\s*=>\s*expandOfferService\(/);
+  assert.match(source, /setExpandedByCategory\(\(?previous\)?\s*=>\s*expandOfferService\(/);
   assert.doesNotMatch(source, /setExpanded\(isOpen\s*\?\s*""\s*:\s*item\.id\)/);
 });

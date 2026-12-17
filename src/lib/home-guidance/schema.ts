@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type GuidanceStep = { title: string; description: string };
 export type HomeGuidanceContent = {
   eyebrow: string;
@@ -26,7 +27,7 @@ export const DEFAULT_HOME_GUIDANCE: HomeGuidanceContent = {
   phoneButtonLabel: "Kontakt całodobowy",
   offerButtonLabel: "Zobacz krok po kroku",
   offerButtonHref: "/oferta",
-  imageUrl: "/co-zrobic-home.png",
+  imageUrl: "/co-zrobic-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   overlayOpacity: 72,
@@ -50,7 +51,7 @@ export class HomeGuidanceValidationError extends Error {
   }
 }
 export function safeGuidanceImage(url: string): boolean {
-  if (url === "/co-zrobic-home.png") return true;
+  if (url === "/co-zrobic-home.webp") return true;
   if (/["'\\()<>\u0000-\u0020]/.test(url)) return false;
   try {
     const parsed = new URL(url);
@@ -70,6 +71,7 @@ function safeHref(url: string): boolean {
   return url.startsWith("/") && !url.startsWith("//") && !/[\\\u0000-\u0020]/.test(url);
 }
 export function parseHomeGuidance(value: unknown): HomeGuidanceContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HomeGuidanceValidationError("Nieprawidłowe dane sekcji pomocy.");
   const obj = value as Record<string, unknown>;

@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import ManagedImage from "@/components/seo/managed-image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import { TbArrowUpRight, TbBuildingChurch, TbTruckDelivery, TbBox, TbFlower } from "react-icons/tb";
@@ -17,6 +18,7 @@ type Props = {
   joinsGuidance?: boolean;
   followedByFlorist?: boolean;
   validOfferTargets?: string[];
+  seoSources?: string[];
 };
 export default function HomeServicesSection({
   data,
@@ -24,6 +26,7 @@ export default function HomeServicesSection({
   joinsGuidance = false,
   followedByFlorist = false,
   validOfferTargets,
+  seoSources,
 }: Props) {
   const reduce = useReducedMotion();
   const appear = (delay: number) => ({
@@ -71,6 +74,7 @@ export default function HomeServicesSection({
       <Image
         src={data.backgroundImageUrl}
         alt=""
+        data-seo-decorative="true"
         fill
         quality={75}
         loading={preview ? "eager" : "lazy"}
@@ -105,10 +109,12 @@ export default function HomeServicesSection({
         <div className="grid grid-cols-1 items-stretch gap-[calc(clamp(1rem,1.5vw,2.3rem)*var(--services-gap))] sm:grid-cols-2 xl:grid-cols-4">
           {data.services.map((service, index) => {
             const Icon = ICONS[index];
-            const preferredTarget = service.offerTarget ?? data.buttonHref;
+            const rawTarget = service.offerTarget ?? data.buttonHref;
+            const preferredTarget =
+              rawTarget === "/oferta#kwiaciarnia" ? rawTarget : rawTarget.replace("/oferta#", "/oferta/");
             const target =
               validOfferTargets &&
-              preferredTarget.startsWith("/oferta#") &&
+              (preferredTarget.startsWith("/oferta#") || preferredTarget.startsWith("/oferta/")) &&
               !validOfferTargets.includes(preferredTarget)
                 ? "/oferta"
                 : preferredTarget;
@@ -121,9 +127,10 @@ export default function HomeServicesSection({
                     aspectRatio: `${(1.28 / data.cardImageHeightScale) * 100} / 1`,
                   }}
                 >
-                  <Image
+                  <ManagedImage
+                    source={seoSources?.[index] ?? `home-service:${service.offerTarget || service.title}`}
                     src={service.imageUrl}
-                    alt={service.title}
+                    alt={service.imageAlt ?? service.title}
                     fill
                     quality={75}
                     loading={preview ? "eager" : "lazy"}

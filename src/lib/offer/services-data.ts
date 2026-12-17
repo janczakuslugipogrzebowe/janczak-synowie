@@ -4,11 +4,14 @@ import { cmsDb, hasAdminConfig } from "@/lib/firebase/admin";
 import { getPublishedOfferSection } from "./data";
 import {
   fromLegacyOffer,
+  mergePublishedRoutes,
   parseServiceCatalog,
   DEFAULT_SERVICE_CATALOG,
   type ServiceCatalog,
 } from "./service-catalog";
 import { parseOfferSection } from "./schema";
+import { enrichDemoCatalog } from "./service-demo";
+const withDemo = (catalog: ServiceCatalog) => enrichDemoCatalog(catalog, DEFAULT_SERVICE_CATALOG);
 
 const doc = (collection: "cmsDrafts" | "cmsPublished") =>
   cmsDb().collection(collection).doc("offerServicesCatalog");
@@ -19,10 +22,10 @@ export async function getPublishedOfferServices(): Promise<ServiceCatalog> {
   "use cache";
   cacheLife("days");
   cacheTag("janczak-offer-services");
-  if (!hasAdminConfig()) return DEFAULT_SERVICE_CATALOG;
+  if (!hasAdminConfig()) return withDemo(DEFAULT_SERVICE_CATALOG);
   const snap = await doc("cmsPublished").get();
-  if (snap.exists) return parseServiceCatalog(snap.data()?.content);
-  return fromLegacyOffer(await getPublishedOfferSection("catalog"));
+  if (snap.exists) return withDemo(parseServiceCatalog(snap.data()?.content));
+  return withDemo(fromLegacyOffer(await getPublishedOfferSection("catalog")));
 }
 export async function getAdminOfferServices(): Promise<{
   published: ServiceCatalog;
@@ -45,8 +48,12 @@ export async function getAdminOfferServices(): Promise<{
       ? fromLegacyOffer(parseOfferSection("catalog", old[1].data()?.content))
       : null;
     return {
-      published,
-      draft: draft.exists ? parseServiceCatalog(draft.data()?.content) : fallbackDraft,
+      published: withDemo(published),
+      draft: draft.exists
+        ? withDemo(parseServiceCatalog(draft.data()?.content))
+        : fallbackDraft
+          ? withDemo(fallbackDraft)
+          : null,
       revision: draft.exists
         ? String(draft.data()?.revision ?? draft.data()?.updatedAt ?? "legacy")
         : "legacy",
@@ -57,10 +64,14 @@ export async function getAdminOfferServices(): Promise<{
     legacyDoc("cmsDrafts").get(),
   ]);
   return {
-    published: oldPublished.exists
-      ? fromLegacyOffer(parseOfferSection("catalog", oldPublished.data()?.content))
-      : DEFAULT_SERVICE_CATALOG,
-    draft: oldDraft.exists ? fromLegacyOffer(parseOfferSection("catalog", oldDraft.data()?.content)) : null,
+    published: withDemo(
+      oldPublished.exists
+        ? fromLegacyOffer(parseOfferSection("catalog", oldPublished.data()?.content))
+        : DEFAULT_SERVICE_CATALOG,
+    ),
+    draft: oldDraft.exists
+      ? withDemo(fromLegacyOffer(parseOfferSection("catalog", oldDraft.data()?.content)))
+      : null,
     revision: "legacy",
   };
 }
@@ -89,8 +100,22 @@ export async function saveOfferServices(
       ? String(current.data()?.revision ?? current.data()?.updatedAt ?? "legacy")
       : "legacy";
     if (actual !== expectedRevision) throw new OfferCatalogConflictError();
+    let merged = content;
+    if (publish) {
+      const live = await tx.get(liveRef);
+      const old = live.exists
+        ? parseServiceCatalog(live.data()?.content)
+        : await tx.get(legacyDoc("cmsPublished"));
+      const previous =
+        "items" in old
+          ? old
+          : old.exists
+            ? fromLegacyOffer(parseOfferSection("catalog", old.data()?.content))
+            : DEFAULT_SERVICE_CATALOG;
+      merged = mergePublishedRoutes(content, previous);
+    }
     const entry = {
-      content,
+      content: merged,
       updatedAt: new Date().toISOString(),
       updatedBy: uid,
       schemaVersion: 3,

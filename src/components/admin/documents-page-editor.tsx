@@ -179,7 +179,7 @@ export function DocumentsSharedSectionEditor({ section }: { section: "hero" | "b
       )}
       <Field
         label="Zdjęcie w tle"
-        hint={`Oczekiwany plik w public/: ${section === "hero" ? "hero-dokumenty.png" : "bottom-dokumenty.png"}`}
+        hint={`Oczekiwany plik w public/: ${section === "hero" ? "hero-dokumenty.webp" : "bottom-dokumenty.webp"}`}
       >
         <input
           className={fieldClass}

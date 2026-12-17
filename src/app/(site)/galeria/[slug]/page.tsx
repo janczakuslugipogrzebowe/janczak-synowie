@@ -1,3 +1,6 @@
+import { redirectMissing } from "@/lib/seo/manual-redirect";
+import { pageMetadata } from "@/lib/seo/metadata";
+import { pageKey } from "@/lib/seo/registry-types";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -13,23 +16,28 @@ type Props = { params: Promise<{ slug: string }> };
 // Metadata remains individual for every published album.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { albums } = await getPublishedGalleryData();
+  const { albums, photos } = await getPublishedGalleryData();
   const album = albums.find((entry) => entry.slug === slug && entry.published);
-  return album
-    ? {
-        title: `${album.title} | Galeria Janczak i Synowie`,
-        description: album.description,
-      }
-    : {
-        title: "Album niedostępny",
-        robots: { index: false, follow: false },
-      };
+  if (!album) return { title: "Album niedostępny", robots: { index: false, follow: false } };
+  const path = `/galeria/${slug}`;
+  return pageMetadata(
+    path,
+    {
+      title: album.title,
+      description: album.description,
+      image: album.coverUrl,
+      index: false,
+      eligible: photos.some((p) => p.published && galleryPhotoAlbum(p) === album.id),
+    },
+    undefined,
+    pageKey("album", album.id),
+  );
 }
 
 function AlbumFallback() {
   return (
     <div role="status" aria-live="polite" className="animate-pulse">
-      <p className="mb-4 text-[10px] font-bold uppercase tracking-[.27em] text-[#aa8857]">GALERIA</p>
+      <p className="mb-4 text-[10px] font-bold uppercase tracking-[.27em] text-[#795a32]">GALERIA</p>
       <h1 className="font-display text-[clamp(3.5rem,6vw,7rem)] leading-[1.03] tracking-[-.045em]">
         Ładowanie albumu…
       </h1>
@@ -48,15 +56,18 @@ async function AlbumContents({ params }: Props) {
   const { albums, photos } = await getPublishedGalleryData();
   const album = albums.find((entry) => entry.slug === slug && entry.published);
 
-  if (!album) notFound();
+  if (!album) {
+    await redirectMissing(`/galeria/${slug}`);
+    notFound();
+  }
 
   const visible = photos
     .filter((photo) => photo.published && galleryPhotoAlbum(photo) === album.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
   return (
-    <>
-      <p className="mb-4 text-[10px] font-bold uppercase tracking-[.27em] text-[#aa8857]">
+    <div data-seo-main-content="true" className="contents">
+      <p className="mb-4 text-[10px] font-bold uppercase tracking-[.27em] text-[#795a32]">
         GALERIA / {album.title}
       </p>
       <h1 className="font-display text-[clamp(3.5rem,6vw,7rem)] leading-[1.03] tracking-[-.045em]">
@@ -69,14 +80,14 @@ async function AlbumContents({ params }: Props) {
       )}
       <div className="mt-[clamp(3rem,5vw,5.5rem)]">
         {visible.length ? (
-          <GalleryPhotoGrid photos={visible} />
+          <GalleryPhotoGrid photos={visible} eagerFirst />
         ) : (
           <div className="rounded-xl border border-[#dfd3c0] px-5 py-16 text-center text-[#6f776d]">
             W tym albumie nie ma jeszcze opublikowanych zdjęć.
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 }
 

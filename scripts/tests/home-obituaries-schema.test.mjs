@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { DEFAULT_HOME_OBITUARIES, parseHomeObituaries } from "../../src/lib/home-obituaries/schema.ts";
 test("default content uses expected image and settings", () => {
   assert.deepEqual(parseHomeObituaries(DEFAULT_HOME_OBITUARIES), DEFAULT_HOME_OBITUARIES);
-  assert.equal(DEFAULT_HOME_OBITUARIES.imageUrl, "/nekrolog-home.png");
+  assert.equal(DEFAULT_HOME_OBITUARIES.imageUrl, "/nekrolog-home.webp");
 });
 test("rejects unknown fields and harmful paths", () => {
   assert.throws(() => parseHomeObituaries({ ...DEFAULT_HOME_OBITUARIES, uid: "admin" }));

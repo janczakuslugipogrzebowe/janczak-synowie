@@ -22,7 +22,7 @@ export default function HeroSection({
 }) {
   const reduce = useReducedMotion();
   const directions = directionsUrl(settings);
-  const image = safeImageUrl(data.imageUrl) ? data.imageUrl : "/hero.png";
+  const image = safeImageUrl(data.imageUrl) ? data.imageUrl : "/hero.webp";
   const backdropStyle: CSSProperties = { objectPosition: `${data.imagePositionX}% ${data.imagePositionY}%` };
   const fade = (delay: number) => ({
     initial: reduce || preview ? false : { opacity: 0, y: 22 },
@@ -61,13 +61,14 @@ export default function HeroSection({
       <Image
         src={image}
         alt=""
+        data-seo-decorative="true"
         fill
-        preload={!preview}
-        loading={preview ? "eager" : undefined}
+        loading="eager"
+        fetchPriority={preview ? "auto" : "high"}
         sizes="100vw"
         style={backdropStyle}
         className="-z-20 object-cover"
-        quality={85}
+        quality={75}
       />
       <div
         aria-hidden="true"
@@ -89,6 +90,7 @@ export default function HeroSection({
           </motion.p>
           <motion.h1
             {...fade(0.15)}
+            initial={false}
             className="font-display font-medium leading-[.85] tracking-[-.052em] text-[#fbf6ec] [font-size:clamp(var(--hero-heading-min),min(var(--hero-heading-fluid),var(--hero-heading-height)),var(--hero-heading-max))] [@media(max-height:850px)]:[font-size:clamp(var(--hero-heading-min),min(var(--hero-heading-fluid),var(--hero-heading-compact)),var(--hero-heading-max))]"
           >
             <span className="block">{data.headline}</span>
@@ -112,7 +114,7 @@ export default function HeroSection({
             ) : (
               <a
                 href={`tel:${normalizePhone(settings.primaryPhone)}`}
-                aria-label={`${data.primaryLabel}: ${settings.primaryPhone}`}
+                aria-label={`${settings.primaryPhone} – ${data.primaryLabel}`}
                 className="inline-flex min-h-12 items-center gap-3 rounded-full bg-champagne px-6 font-bold text-forest-deep transition-[transform,background-color] hover:-translate-y-1 hover:bg-[#f1dbaf] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white 3xl:min-h-16 3xl:px-10"
               >
                 <TbPhoneCall className="size-[1.4em]" />

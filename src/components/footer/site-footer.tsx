@@ -126,11 +126,13 @@ export default function SiteFooter({
   settings,
   copyrightYear,
   preview = false,
+  offerLinks = [],
 }: {
   data: FooterContent;
   settings: SiteSettings;
   copyrightYear: number;
   preview?: boolean;
+  offerLinks?: { href: string; label: string }[];
 }) {
   const visibleSocials = data.showSocials ? data.socialLinks.filter((link) => link.visible && link.url) : [];
   const company = settings.companyName.split(/\s+[–—-]\s+/)[0] || settings.companyName;
@@ -168,6 +170,22 @@ export default function SiteFooter({
       />
 
       <div className="mx-auto w-[min(90%,1680px)] pb-[calc(clamp(1.5rem,2.3vw,2.5rem)*var(--footer-padding-scale))] pt-[calc(clamp(2.5rem,4.4vw,4.75rem)*var(--footer-padding-scale))] 3xl:w-[min(88%,2200px)] 4xl:w-[min(85%,3000px)]">
+        {offerLinks.length > 0 && (
+          <nav aria-label="Usługi pogrzebowe" className="mb-8 border-b border-[#d9c08a]/30 pb-6">
+            <h2 className="mb-4 text-[.71em] font-semibold uppercase tracking-[.23em] text-[#e3c997]">
+              Zakres usług
+            </h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {offerLinks.map((o) => (
+                <li key={o.href}>
+                  <Link className="text-sm text-[#d9e0d7] hover:text-[#e3c997]" href={o.href}>
+                    {o.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
         <div className="text-[.7em] font-semibold uppercase tracking-[.22em] text-[#e3c997]">
           <span>{data.footerEyebrow}</span>
         </div>

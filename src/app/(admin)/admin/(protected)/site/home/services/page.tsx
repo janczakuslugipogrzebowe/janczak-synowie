@@ -135,22 +135,36 @@ export default function ServicesEditor() {
                   <Field label="Link do usługi na podstronie Oferta">
                     <select
                       className={fieldClass}
-                      value={card.offerTarget ?? "/oferta"}
+                      value={
+                        card.offerTarget === "/oferta#kwiaciarnia"
+                          ? card.offerTarget
+                          : (card.offerTarget ?? "/oferta").replace("/oferta#", "/oferta/")
+                      }
                       onChange={(e) => updateService(index, "offerTarget", e.target.value)}
                     >
                       <option value="/oferta">Ogólna strona Oferty</option>
                       {card.offerTarget &&
                         !["/oferta", "/oferta#kwiaciarnia"].includes(card.offerTarget) &&
-                        !offerChoices.some((s) => `/oferta#${s.id}` === card.offerTarget) && (
-                          <option value={card.offerTarget}>Nieaktualne powiązanie — wybierz inne</option>
-                        )}
+                        !offerChoices.some(
+                          (s) =>
+                            `/oferta#${s.id}` === card.offerTarget ||
+                            `/oferta/${s.id}` === card.offerTarget ||
+                            `/oferta/${s.slug || s.id}` === card.offerTarget,
+                        ) && <option value={card.offerTarget}>Nieaktualne powiązanie — wybierz inne</option>}
                       {offerChoices.map((service) => (
-                        <option key={service.id} value={`/oferta#${service.id}`}>
+                        <option key={service.id} value={`/oferta/${service.id}`}>
                           {service.title}
                         </option>
                       ))}
                       <option value="/oferta#kwiaciarnia">Własna kwiaciarnia</option>
                     </select>
+                  </Field>
+                  <Field label="ALT zdjęcia" hint="Puste, jeśli zdjęcie tylko ilustruje sąsiedni tekst.">
+                    <input
+                      className={fieldClass}
+                      value={card.imageAlt ?? ""}
+                      onChange={(e) => updateService(index, "imageAlt", e.target.value)}
+                    />
                   </Field>
                   <Field label="Ścieżka zdjęcia">
                     <input

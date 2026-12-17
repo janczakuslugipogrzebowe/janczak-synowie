@@ -3,7 +3,7 @@
 import { useId, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { TbArrowUpRight, TbMinus, TbPlus } from "react-icons/tb";
 import type { HomeFaqContent } from "@/lib/home-faq/schema";
 
@@ -69,6 +69,7 @@ export default function HomeFaqSection({
       <Image
         src={data.imageUrl}
         alt=""
+        data-seo-decorative="true"
         fill
         loading={preview ? "eager" : "lazy"}
         sizes="100vw"
@@ -162,27 +163,19 @@ export default function HomeFaqSection({
                       </span>
                     </button>
                   </h3>
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        id={answerId}
-                        role="region"
-                        aria-labelledby={buttonId}
-                        key="answer"
-                        initial={reducedMotion ? false : { height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={reducedMotion ? undefined : { height: 0, opacity: 0 }}
-                        transition={{ duration: reducedMotion ? 0 : 0.32, ease: [0.25, 0.1, 0.25, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <div className="mx-[calc(clamp(1rem,1.35vw,1.75rem)*var(--faq-spacing))] border-t border-[#e1cc9d]/20 pb-[calc(clamp(1.2rem,1.4vw,2rem)*var(--faq-spacing))] pt-4">
-                          <p className="max-w-[65ch] whitespace-pre-line leading-[1.85] text-white/74 [font-size:clamp(calc(.9rem*var(--faq-answer)),calc(.95cqw*var(--faq-answer)),calc(1.17rem*var(--faq-answer)))]">
-                            {item.answer}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    hidden={!isOpen}
+                    id={answerId}
+                    role="region"
+                    aria-labelledby={buttonId}
+                    className="overflow-hidden"
+                  >
+                    <div className="mx-[calc(clamp(1rem,1.35vw,1.75rem)*var(--faq-spacing))] border-t border-[#e1cc9d]/20 pb-[calc(clamp(1.2rem,1.4vw,2rem)*var(--faq-spacing))] pt-4">
+                      <p className="max-w-[65ch] whitespace-pre-line leading-[1.85] text-white/74 [font-size:clamp(calc(.9rem*var(--faq-answer)),calc(.95cqw*var(--faq-answer)),calc(1.17rem*var(--faq-answer)))]">
+                        {item.answer}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               );
             })}

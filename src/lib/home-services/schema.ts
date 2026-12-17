@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type HomeService = {
   title: string;
   description: string;
@@ -5,6 +6,7 @@ export type HomeService = {
   imagePositionX: number;
   imagePositionY: number;
   offerTarget?: string;
+  imageAlt?: string;
 };
 
 export type HomeServicesContent = {
@@ -25,7 +27,7 @@ export type HomeServicesContent = {
 export const DEFAULT_HOME_SERVICES: HomeServicesContent = {
   eyebrow: "NASZE USŁUGI",
   headline: "Kompleksowa opieka\nz szacunkiem i doświadczeniem",
-  backgroundImageUrl: "/uslugi-home.png",
+  backgroundImageUrl: "/uslugi-home.webp",
   buttonLabel: "Zobacz więcej",
   buttonHref: "/oferta",
   headingScale: 100,
@@ -39,7 +41,7 @@ export const DEFAULT_HOME_SERVICES: HomeServicesContent = {
       title: "Organizacja uroczystości pogrzebowych",
       description:
         "Kompleksowa organizacja ceremonii, pomoc w formalnościach ZUS i KRUS oraz bezgotówkowym rozliczeniu pogrzebu.",
-      imageUrl: "/uslugi1-home.png",
+      imageUrl: "/uslugi1-home.webp",
       offerTarget: "/oferta#organizacja-pogrzebow",
       imagePositionX: 50,
       imagePositionY: 50,
@@ -48,7 +50,7 @@ export const DEFAULT_HOME_SERVICES: HomeServicesContent = {
       title: "Transport zmarłych",
       description:
         "Transport krajowy i międzynarodowy oraz organizacja pogrzebów na cmentarzach w kraju i za granicą.",
-      imageUrl: "/uslugi2-home.png",
+      imageUrl: "/uslugi2-home.webp",
       offerTarget: "/oferta#transport-zmarlych",
       imagePositionX: 50,
       imagePositionY: 50,
@@ -57,7 +59,7 @@ export const DEFAULT_HOME_SERVICES: HomeServicesContent = {
       title: "Trumny i urny",
       description:
         "Duży wybór trumien, urn i krzyży, dopasowanych do charakteru uroczystości oraz życzeń rodziny.",
-      imageUrl: "/uslugi3-home.png",
+      imageUrl: "/uslugi3-home.webp",
       offerTarget: "/oferta#trumny-i-urny",
       imagePositionX: 50,
       imagePositionY: 50,
@@ -65,7 +67,7 @@ export const DEFAULT_HOME_SERVICES: HomeServicesContent = {
     {
       title: "Oprawa florystyczna",
       description: "Wieńce, wiązanki i kompozycje kwiatowe przygotowywane przez naszą rodzinną kwiaciarnię.",
-      imageUrl: "/uslugi4-home.png",
+      imageUrl: "/uslugi4-home.webp",
       offerTarget: "/oferta#kwiaciarnia",
       imagePositionX: 50,
       imagePositionY: 50,
@@ -106,10 +108,11 @@ export function safeServiceImage(url: string): boolean {
 }
 
 export function safeServicesHref(href: string): boolean {
-  return href === "/oferta" || /^\/oferta#[a-z0-9-]{1,70}$/i.test(href);
+  return href === "/oferta" || /^\/oferta[\/#][a-z0-9-]{1,70}$/i.test(href);
 }
 
 export function parseHomeServices(value: unknown): HomeServicesContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HomeServicesValidationError("Nieprawidłowe dane sekcji usług.");
   const obj = value as Record<string, unknown>;
@@ -148,6 +151,7 @@ export function parseHomeServices(value: unknown): HomeServicesContent {
       "imagePositionX",
       "imagePositionY",
       "offerTarget",
+      "imageAlt",
     ]);
     if (Object.keys(item).some((key) => !known.has(key)))
       throw new HomeServicesValidationError(`Usługa ${i + 1}: nieznane pole.`);
@@ -177,6 +181,18 @@ export function parseHomeServices(value: unknown): HomeServicesContent {
     return {
       title: getText("title", 95),
       offerTarget,
+      ...(item.imageAlt !== undefined
+        ? {
+            imageAlt:
+              typeof item.imageAlt === "string" &&
+              item.imageAlt.length <= 300 &&
+              !/[\u0000-\u001f\u007f]/.test(item.imageAlt)
+                ? item.imageAlt
+                : (() => {
+                    throw new HomeServicesValidationError("Niepoprawny ALT.");
+                  })(),
+          }
+        : {}),
       description: getText("description", 300),
       imageUrl,
       imagePositionX: getPos("imagePositionX"),

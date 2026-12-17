@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
+import ManagedImage from "@/components/seo/managed-image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { TbArrowLeft, TbArrowRight, TbX } from "react-icons/tb";
 import type { GalleryPhoto } from "@/lib/gallery/schema";
@@ -174,7 +174,8 @@ export default function GalleryCarousel({
                   >
                     <TbX size={24} />
                   </button>
-                  <Image
+                  <ManagedImage
+                    source={`gallery-photo:${photos[lightboxIndex].id}`}
                     key={photos[lightboxIndex].id}
                     src={photos[lightboxIndex].imageUrl}
                     alt={photos[lightboxIndex].alt}
@@ -276,7 +277,8 @@ export default function GalleryCarousel({
                 >
                   <span className="pointer-events-none absolute inset-[clamp(.38rem,.5vw,.55rem)] rounded-[1.2rem] border border-white/65" />
                   <div className="relative aspect-[4/3] overflow-hidden rounded-[1.2rem] bg-[#ddd2c0]">
-                    <Image
+                    <ManagedImage
+                      source={`gallery-photo:${photo.id}`}
                       src={photo.imageUrl}
                       alt={photo.alt}
                       fill

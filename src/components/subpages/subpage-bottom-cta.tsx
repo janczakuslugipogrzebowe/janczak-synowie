@@ -20,7 +20,14 @@ export default function SubpageBottomCta({
   return (
     <section aria-label="Kontakt" className="relative isolate overflow-hidden bg-[#14251c] text-[#faf5ed]">
       {data.imageUrl && (
-        <Image src={data.imageUrl} alt="" fill sizes="100vw" className="-z-20 object-cover" />
+        <Image
+          src={data.imageUrl}
+          alt=""
+          data-seo-decorative="true"
+          fill
+          sizes="100vw"
+          className="-z-20 object-cover"
+        />
       )}
       <div
         className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-[#09150f]/95 via-[#09150f]/83 to-[#09150f]/40"

@@ -2,7 +2,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { TbArrowUpRight } from "react-icons/tb";
 import type { GalleryAlbum } from "@/lib/gallery/albums";
-export default function GalleryAlbumCard({ album, count }: { album: GalleryAlbum; count: number }) {
+export default function GalleryAlbumCard({
+  album,
+  count,
+  eager = false,
+}: {
+  album: GalleryAlbum;
+  count: number;
+  eager?: boolean;
+}) {
   return (
     <Link
       href={`/galeria/${album.slug}`}
@@ -11,14 +19,18 @@ export default function GalleryAlbumCard({ album, count }: { album: GalleryAlbum
       <Image
         src={album.coverUrl}
         alt=""
+        data-seo-decorative="true"
         fill
-        sizes="(min-width:1000px) 44vw, 90vw"
+        loading={eager ? "eager" : "lazy"}
+        sizes="(min-width: 2560px) 42.5vw, (min-width: 1920px) 44vw, (min-width: 768px) 45vw, 90vw"
         className="-z-20 object-cover transition-transform duration-700 group-hover:scale-[1.055]"
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#08120d]/90 via-[#0b1711]/25 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-5 text-[#fbf7ee] sm:p-8">
         <div className="min-w-0 flex-1">
-          <h3 className="break-words font-display text-[clamp(1.65rem,2.7vw,2.7rem)] leading-none">{album.title}</h3>
+          <h3 className="break-words font-display text-[clamp(1.65rem,2.7vw,2.7rem)] leading-none">
+            {album.title}
+          </h3>
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#f4ebdb]/85 sm:text-sm">
             {album.description}
           </p>

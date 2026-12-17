@@ -1,3 +1,5 @@
+import { servicePath, publicServices, serviceRoutes } from "@/lib/offer/service-catalog";
+import { pageMetadata } from "@/lib/seo/metadata";
 import HomeContactSection from "@/components/home-contact/home-contact-section";
 import { getPublishedHomeContact } from "@/lib/home-contact/data";
 import HomeFaqSection from "@/components/home-faq/home-faq-section";
@@ -24,6 +26,10 @@ import { getPublishedHomeAbout } from "@/lib/home-about/data";
 import HeroSection from "@/components/hero/hero-section";
 import { getPublishedHero } from "@/lib/hero/data";
 import { getPublishedSiteSettings } from "@/lib/settings/data";
+
+export async function generateMetadata() {
+  return pageMetadata("/", { title: "Zakład pogrzebowy w Żelazkowie" });
+}
 
 export default async function Home() {
   const galleryPromise = Promise.all([getPublishedHomeGallery(), getPublishedGalleryPhotos()]);
@@ -56,7 +62,18 @@ export default async function Home() {
       </div>
       <HomeGuidanceSection data={guidance} settings={settings} followedByServices />
       <HomeServicesSection
-        data={services}
+        data={{
+          ...services,
+          services: services.services.map((card) => {
+            const raw = card.offerTarget;
+            const target = raw?.replace(/^\/oferta[#\/]/, "");
+            const service = publicServices(offerCatalog).find(
+              (s) => target && serviceRoutes(s).includes(target),
+            );
+            return service ? { ...card, offerTarget: servicePath(service) } : card;
+          }),
+        }}
+        seoSources={services.services.map((card) => `home-service:${card.offerTarget || card.title}`)}
         joinsGuidance
         followedByFlorist
         validOfferTargets={[
@@ -65,7 +82,7 @@ export default async function Home() {
               (item) =>
                 item.visible && offerCatalog.categories.some((c) => c.id === item.categoryId && c.visible),
             )
-            .map((item) => `/oferta#${item.id}`),
+            .map(servicePath),
           "/oferta#kwiaciarnia",
         ]}
       />

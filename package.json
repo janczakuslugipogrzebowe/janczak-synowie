@@ -41,27 +41,31 @@
     "test:contact-page": "node --experimental-strip-types --test scripts/tests/contact-page.test.mjs",
     "test:offer-page": "node --experimental-strip-types --test scripts/tests/offer-page.test.mjs",
     "test:offer-management": "node --experimental-strip-types --test scripts/tests/offer-management.test.mjs",
-    "test:offer-explorer": "node --experimental-strip-types --test scripts/tests/offer-explorer.test.mjs"
+    "test:offer-explorer": "node --experimental-strip-types --test scripts/tests/offer-explorer.test.mjs",
+    "test:seo": "node --experimental-strip-types --test scripts/tests/seo-dynamic.test.mjs"
   },
   "dependencies": {
     "firebase": "^13.0.0",
-    "firebase-admin": "13.10.0",
-    "next": "16.4.3",
+    "firebase-admin": "14.7.0",
+    "motion": "^12.0.0",
+    "next": "16.5.2",
+    "nodemailer": "^10.2.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "react-icons": "^5.5.0",
-    "motion": "^12.0.0",
-    "nodemailer": "^10.2.1"
+    "react-icons": "^5.5.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "chrome-launcher": "^1.2.3",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.5.2",
+    "lighthouse": "^13.9.0",
+    "playwright": "^1.66.0",
+    "prettier": "^3.6.2",
     "tailwindcss": "^4",
-    "typescript": "^5",
-    "prettier": "^3.6.2"
+    "typescript": "^5"
   }
 }

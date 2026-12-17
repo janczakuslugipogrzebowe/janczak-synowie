@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 function safeGalleryImage(value: string): boolean {
   if (typeof value !== "string" || value.length > 800 || /[\s"'\\<>()\u0000-\u001f]/.test(value))
     return false;
@@ -44,7 +45,7 @@ export const DEFAULT_HOME_GALLERY: HomeGalleryContent = {
   headline: "Miejsca, detale i chwile",
   description: "Poznaj naszą firmę i miejsca, w których z troską przygotowujemy ostatnie pożegnania.",
   buttonLabel: "Zobacz całą galerię",
-  backgroundImageUrl: "/galeria-home-tlo.png",
+  backgroundImageUrl: "/galeria-home-tlo.webp",
   backgroundOpacity: 35,
   headingScale: 100,
   descriptionScale: 100,
@@ -59,6 +60,7 @@ export class HomeGalleryValidationError extends Error {
   }
 }
 export function parseHomeGallery(value: unknown): HomeGalleryContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HomeGalleryValidationError("Nieprawidłowa sekcja Galeria.");
   const v = value as Record<string, unknown>;

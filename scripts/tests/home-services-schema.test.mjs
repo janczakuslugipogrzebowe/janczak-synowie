@@ -35,8 +35,8 @@ test("reject unknown and malformed fields", () => {
   );
 });
 test("safe image and offer links only", () => {
-  assert.equal(safeServiceImage("/uslugi-home.png"), true);
-  assert.equal(safeServiceImage("/uslugi1-home.png"), true);
+  assert.equal(safeServiceImage("/uslugi-home.webp"), true);
+  assert.equal(safeServiceImage("/uslugi1-home.webp"), true);
   assert.equal(safeServiceImage("/../.env"), false);
   assert.equal(safeServiceImage("//external.example/photo.png"), false);
   assert.equal(safeServiceImage("https://attacker.test/photo.png"), false);

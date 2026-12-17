@@ -169,7 +169,7 @@ function PhotoFields({
           className={fieldClass}
           value={data.imageUrl}
           onChange={(e) => change("imageUrl", e.target.value)}
-          placeholder="/onas1.jpg"
+          placeholder="/onas1.webp"
         />
       </Field>
       <AdminSlider
@@ -330,7 +330,7 @@ export function AboutSharedEditor({ section }: { section: "hero" | "bottom" }) {
       )}
       <Field
         label="Ścieżka zdjęcia"
-        hint={section === "hero" ? "Plik /hero-onas.png" : "Plik /bottom-onas.png"}
+        hint={section === "hero" ? "Plik /hero-onas.webp" : "Plik /bottom-onas.webp"}
       >
         <input
           className={fieldClass}
@@ -380,7 +380,7 @@ function HistoryFields(
           onChange={(e) => update("description", e.target.value)}
         />
       </Field>
-      <PhotoFields data={data} change={(key, value) => update(key, value as never)} hint="Plik /onas1.jpg" />
+      <PhotoFields data={data} change={(key, value) => update(key, value as never)} hint="Plik /onas1.webp" />
       <div className="space-y-4 border-t border-[#e6e0d4] pt-6">
         <h2 className="font-display text-3xl text-[#1c3026]">Historia i wydarzenia</h2>
         <p className="text-sm leading-relaxed text-[#657166]">
@@ -472,7 +472,7 @@ function PeopleFields(
       <PhotoFields
         data={data}
         change={(key, value) => update(key, value as never)}
-        hint="Plik /onas2.jpg — potwierdź osoby przed podpisaniem"
+        hint="Plik /onas2.webp — potwierdź osoby przed podpisaniem"
       />
       <Field label="Podpis fotografii (opcjonalnie)" hint="Nie wpisuj fikcyjnych imion ani nazwisk.">
         <input
@@ -645,7 +645,7 @@ function VillageFields(
       <PhotoFields
         data={data}
         change={(key, value) => update(key, value as never)}
-        hint="Plik /onas3.jpg — ilustracyjna fotografia miejscowości"
+        hint="Plik /onas3.webp — ilustracyjna fotografia miejscowości"
       />
     </>
   );

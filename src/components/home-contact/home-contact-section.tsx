@@ -106,6 +106,7 @@ export default function HomeContactSection({
       <Image
         src={data.imageUrl}
         alt=""
+        data-seo-decorative="true"
         fill
         loading={preview ? "eager" : "lazy"}
         quality={75}

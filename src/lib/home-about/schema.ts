@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 /** Separately editable introduction on the homepage; distinct from /o-nas page copy. */
 export type HomeAboutContent = {
   eyebrow: string;
@@ -21,7 +22,7 @@ export const DEFAULT_HOME_ABOUT: HomeAboutContent = {
     "Jesteśmy rodzinną firmą pogrzebową, która od wielu lat wspiera rodziny w najtrudniejszych chwilach. Naszą działalność opieramy na szacunku, empatii i indywidualnym podejściu do każdej rodziny.",
   buttonLabel: "Poznaj naszą firmę",
   buttonHref: "/o-nas",
-  imageUrl: "/o-nas-home.png",
+  imageUrl: "/o-nas-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   headingScale: 100,
@@ -37,7 +38,7 @@ export class HomeAboutValidationError extends Error {
   }
 }
 export function safeAboutImage(url: string): boolean {
-  if (url === "/o-nas-home.png") return true;
+  if (url === "/o-nas-home.webp") return true;
   if (/["'\\()<>\u0000-\u0020]/.test(url)) return false;
   try {
     const parsed = new URL(url);
@@ -57,6 +58,7 @@ export function safeAboutLink(url: string): boolean {
   return url.startsWith("/") && !url.startsWith("//") && !/[\\\u0000-\u0020]/.test(url);
 }
 export function parseHomeAbout(value: unknown): HomeAboutContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HomeAboutValidationError("Nieprawidłowe dane sekcji O nas.");
   const obj = value as Record<string, unknown>;

@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type GalleryPhoto = {
   id: string;
   title: string;
@@ -35,7 +36,7 @@ export const DEFAULT_GALLERY: GalleryPhoto[] = Array.from({ length: 6 }, (_, i) 
     "Przygotowanie ceremonii",
     "Kwiaty i pamiątki",
   ][i],
-  imageUrl: `/galeria${i + 1}-home.png`,
+  imageUrl: `/galeria${i + 1}-home.webp`,
   published: true,
   createdAt: new Date(Date.UTC(2026, 9, 12 + i, 10, 0, 0)).toISOString(),
 }));
@@ -80,6 +81,7 @@ const cleanString = (value: unknown, key: string, max: number, required = true):
 };
 
 export function parseGalleryLibrary(value: unknown): GalleryPhoto[] {
+  value = normalizePublicImages(value);
   if (!Array.isArray(value) || value.length > 120 || JSON.stringify(value).length > 130000)
     throw new GalleryValidationError("Nieprawidłowa biblioteka galerii.");
   const ids = new Set<string>();

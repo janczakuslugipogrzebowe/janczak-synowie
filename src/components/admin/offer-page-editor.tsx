@@ -20,14 +20,14 @@ import {
   OfferProcessSection,
   OfferFloristSection,
 } from "@/components/offer/offer-sections";
-import OfferExplorer from "@/components/offer/offer-explorer";
+import OfferOverview from "@/components/offer/offer-overview";
 import {
   DEFAULT_SERVICE_CATALOG,
   parseServiceCatalog,
   type ServiceCatalog,
 } from "@/lib/offer/service-catalog";
 import { DEFAULT_SITE_SETTINGS, type SiteSettings } from "@/lib/settings/schema";
-import { parseSubpageBlock, subpageDefault, type SubpageBlock } from "@/lib/subpages/schema";
+import { parseSubpageBlock, subpageDefault } from "@/lib/subpages/schema";
 import {
   OFFER_DEFAULTS,
   parseOfferSection,
@@ -237,7 +237,7 @@ export function OfferSharedEditor({ section }: { section: "hero" | "bottom" }) {
       )}
       <Field
         label="Ścieżka zdjęcia"
-        hint="Możesz wskazać publiczny plik, np. /hero-oferta.png lub /bottom-oferta.png."
+        hint="Możesz wskazać publiczny plik, np. /hero-oferta.webp lub /bottom-oferta.webp."
       >
         <input
           className={fieldClass}
@@ -312,7 +312,7 @@ export function OfferOverviewEditor() {
         intro.retry();
         catalog.retry();
       }}
-      preview={<OfferExplorer intro={intro.draft} heading={catalog.draft} catalog={services} preview />}
+      preview={<OfferOverview intro={intro.draft} heading={catalog.draft} catalog={services} preview />}
     >
       <div className="rounded-xl bg-[#eff3eb] p-4 text-sm leading-relaxed text-[#4b654f]">
         Tutaj edytujesz tylko wprowadzenie i nagłówek katalogu. Kategorie, zdjęcia oraz opisy usług mają

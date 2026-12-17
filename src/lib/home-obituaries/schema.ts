@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type HomeObituariesContent = {
   eyebrow: string;
   headline: string;
@@ -20,7 +21,7 @@ export const DEFAULT_HOME_OBITUARIES: HomeObituariesContent = {
   description:
     "Z szacunkiem wspominamy tych, którzy odeszli. Tutaj znajdą Państwo aktualne nekrologi oraz informacje o uroczystościach pożegnalnych.",
   buttonLabel: "Zobacz nekrologi",
-  imageUrl: "/nekrolog-home.png",
+  imageUrl: "/nekrolog-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   imageOpacity: 35,
@@ -38,6 +39,7 @@ export class HomeObituariesValidationError extends Error {
   }
 }
 export function parseHomeObituaries(v: unknown): HomeObituariesContent {
+  v = normalizePublicImages(v);
   if (!v || typeof v !== "object" || Array.isArray(v))
     throw new HomeObituariesValidationError("Błędne dane sekcji nekrologów.");
   const o = v as Record<string, unknown>;

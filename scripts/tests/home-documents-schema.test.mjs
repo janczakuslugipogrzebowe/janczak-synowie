@@ -9,7 +9,7 @@ import {
 
 test("default section includes the uploaded photograph and the document CTA", () => {
   const data = parseHomeDocuments(DEFAULT_HOME_DOCUMENTS);
-  assert.equal(data.imageUrl, "/dokumenty-home.png");
+  assert.equal(data.imageUrl, "/dokumenty-home.webp");
   assert.equal(data.headline, "Pomoc również w formalnościach.");
   assert.equal(data.headingScale, 100);
 });

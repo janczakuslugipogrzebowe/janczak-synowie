@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 import { safeGalleryImage } from "@/lib/gallery/schema";
 
 export const ABOUT_SECTIONS = ["history", "people", "values", "village"] as const;
@@ -32,7 +33,7 @@ export const ABOUT_DEFAULTS: AboutContent = {
     lead: "Z Żelazkowem związana jest nasza codzienna praca i odpowiedzialność za przygotowanie godnego pożegnania.",
     description:
       "Janczak i Synowie to rodzinna firma pogrzebowa, która od wielu lat wspiera rodziny w organizacji uroczystości pożegnalnych. Wiemy, jak ważne są w tym czasie spokój, zrozumienie i możliwość rozmowy z kimś, kto wyjaśni kolejne kroki.\n\nW naszej pracy łączymy doświadczenie z indywidualnym podejściem. Omawiamy z bliskimi przebieg ceremonii, pomagamy w formalnościach i dbamy o szczegóły ustalone z rodziną.",
-    imageUrl: "/onas1.jpg",
+    imageUrl: "/onas1.webp",
     imagePositionX: 50,
     imagePositionY: 50,
     headingScale: 100,
@@ -44,7 +45,7 @@ export const ABOUT_DEFAULTS: AboutContent = {
     lead: "Osobista rozmowa i wzajemne zaufanie mają dla nas szczególne znaczenie.",
     description:
       "W rodzinnej firmie ważne jest dla nas bezpośrednie zaangażowanie. Każda rodzina i każde pożegnanie mają swoją historię, dlatego poświęcamy czas na rozmowę, wyjaśnienie możliwości i spokojne ustalenie szczegółów.",
-    imageUrl: "/onas2.jpg",
+    imageUrl: "/onas2.webp",
     imagePositionX: 50,
     imagePositionY: 45,
     headingScale: 100,
@@ -78,7 +79,7 @@ export const ABOUT_DEFAULTS: AboutContent = {
     lead: "Tutaj znajduje się nasza siedziba i stąd na co dzień pomagamy rodzinom.",
     description:
       "Jesteśmy rodzinną firmą pogrzebową z Żelazkowa. Lokalna obecność pozwala nam pozostawać w bezpośrednim kontakcie z rodzinami i omawiać sprawy wymagające indywidualnej uwagi.\n\nZapraszamy do kontaktu telefonicznego lub odwiedzenia naszej siedziby. Szczegółowe dane i wskazówki dojazdu znajdują się na podstronie Kontakt.",
-    imageUrl: "/onas3.jpg",
+    imageUrl: "/onas3.webp",
     imagePositionX: 50,
     imagePositionY: 50,
     headingScale: 100,
@@ -158,6 +159,7 @@ function entries<T>(
   return raw.map((entry, index) => parse(record(entry, keys, `pozycja ${index + 1}`), index));
 }
 export function parseAboutSection<S extends AboutSection>(section: S, raw: unknown): AboutContent[S] {
+  raw = normalizePublicImages(raw);
   const d = ABOUT_DEFAULTS[section];
   const allowed = [...Object.keys(d)];
   const v = record(raw, allowed, section);

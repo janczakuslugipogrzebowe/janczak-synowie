@@ -34,6 +34,9 @@ async function update(request: Request, publish: boolean) {
     if (publish) {
       revalidateTag("janczak-offer-services", { expire: 0 });
       revalidatePath("/oferta");
+      revalidatePath("/oferta/[slug]", "page");
+      revalidatePath("/sitemap.xml");
+      revalidatePath("/", "layout");
       revalidatePath("/");
     }
     return json({ ok: true, revision });

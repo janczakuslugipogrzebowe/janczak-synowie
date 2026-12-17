@@ -119,7 +119,11 @@ export default function OfferServicesManager() {
     );
   const addCategory = () => {
     if (categories.length >= 12) return;
-    const id = uniqueOfferId("nowa-kategoria", [...categories, ...items]);
+    const id = uniqueOfferId("nowa-kategoria", [
+      ...categories,
+      ...items,
+      ...(ed.draft.retiredSlugs ?? []).map((id) => ({ id })),
+    ]);
     ed.update("categories", [
       ...categories,
       { id, title: "Nowa kategoria", description: "", imageUrl: "", visible: false },
@@ -137,14 +141,21 @@ export default function OfferServicesManager() {
     const index = items.findIndex((s) => s.id === id);
     if (index < 0) return;
     const source = items[index];
-    const copyId = uniqueOfferId(`${source.id}-kopia`, [...items, ...categories]);
+    const copyId = uniqueOfferId(`${source.id}-kopia`, [
+      ...items,
+      ...categories,
+      ...(ed.draft.retiredSlugs ?? []).map((id) => ({ id })),
+    ]);
     ed.update("items", [
       ...items.slice(0, index + 1),
       {
         ...source,
         id: copyId,
+        slug: copyId,
+        slugAliases: [],
         title: `${source.title} — kopia`,
         visible: false,
+        ...(source.seo ? { seo: { ...source.seo, index: false, title: "", description: "" } } : {}),
         bullets: [...source.bullets],
         faq: source.faq.map((f) => ({ ...f })),
       },
@@ -525,7 +536,7 @@ export default function OfferServicesManager() {
                   </Field>
                   <Field
                     label="Zdjęcie główne kategorii"
-                    hint="Wpisz ścieżkę pliku z public/, np. /uslugi1-home.png. Bez zdjęcia użyjemy fotografii pierwszej widocznej usługi."
+                    hint="Wpisz ścieżkę pliku z public/, np. /uslugi1-home.webp. Bez zdjęcia użyjemy fotografii pierwszej widocznej usługi."
                   >
                     <input
                       className={fieldClass}

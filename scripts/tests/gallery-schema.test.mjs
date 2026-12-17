@@ -10,7 +10,7 @@ import {
 test("six development photos are defined", () => {
   assert.equal(DEFAULT_GALLERY.length, 6);
   assert.deepEqual(parseGalleryLibrary(DEFAULT_GALLERY), DEFAULT_GALLERY);
-  assert.equal(DEFAULT_GALLERY[0].imageUrl, "/galeria1-home.png");
+  assert.equal(DEFAULT_GALLERY[0].imageUrl, "/galeria1-home.webp");
 });
 test("only published most recent photos reach slider", () => {
   const newer = { ...DEFAULT_GALLERY[0], id: "recent-example", createdAt: "2026-10-18T11:00:00.000Z" };
@@ -28,7 +28,7 @@ test("reject duplicate IDs and bad dates", () => {
   assert.throws(() => parseGalleryLibrary([{ ...DEFAULT_GALLERY[0], unexpected: "x" }]));
 });
 test("validate safe local and Blob image URLs", () => {
-  assert.ok(safeGalleryImage("/galeria1-home.png"));
+  assert.ok(safeGalleryImage("/galeria1-home.webp"));
   assert.ok(safeGalleryImage("https://files.public.blob.vercel-storage.com/gallery.webp"));
   for (const url of [
     "//example.com/a.png",

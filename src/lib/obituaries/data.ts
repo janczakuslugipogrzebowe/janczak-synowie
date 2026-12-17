@@ -404,3 +404,14 @@ export async function deleteObituaryPermanently(id: string) {
     });
   });
 }
+
+/** Complete public registry, including intentionally noindex records. */
+export async function getSeoObituaries() {
+  "use cache";
+  cacheTag("janczak-obituaries");
+  cacheLife("hours");
+  if (!hasAdminConfig()) return [] as ObituaryRecord[];
+  const query = collection().orderBy("feedKey").startAt("P#").endAt("P#\uf8ff");
+  const docs = (await query.get()).docs;
+  return docs.map((d) => hydrate(d.id, d.data())).filter((o) => o.status === "published");
+}

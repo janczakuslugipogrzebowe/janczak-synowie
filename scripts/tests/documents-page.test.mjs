@@ -60,8 +60,8 @@ test("Dokumenty use the same hero and bottom CTA as Galeria, with dedicated midd
 
 test("Dokumenty keep Gallery defaults unchanged and use dedicated image names", () => {
   const schema = code("src/lib/subpages/schema.ts");
-  assert.ok(schema.includes('imageUrl: "/hero-dokumenty.png"'));
-  assert.ok(schema.includes('imageUrl: "/bottom-dokumenty.png"'));
+  assert.ok(schema.includes('imageUrl: "/hero-dokumenty.webp"'));
+  assert.ok(schema.includes('imageUrl: "/bottom-dokumenty.webp"'));
   assert.ok(schema.includes('if (slug === "galeria") return galleryDefaults[section]'));
 });
 

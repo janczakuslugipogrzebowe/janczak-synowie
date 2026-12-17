@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type HomeContactContent = {
   eyebrow: string;
   headline: string;
@@ -24,7 +25,7 @@ export const DEFAULT_HOME_CONTACT: HomeContactContent = {
   description: "Z szacunkiem i zrozumieniem służymy pomocą w najtrudniejszych chwilach.",
   buttonLabel: "Przejdź do kontaktu",
   buttonHref: "/kontakt",
-  imageUrl: "/kontakt-home.png",
+  imageUrl: "/kontakt-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   overlayOpacity: 42,
@@ -58,6 +59,7 @@ function requiredText(value: unknown, field: string, max: number) {
 }
 
 export function parseHomeContact(value: unknown): HomeContactContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HomeContactValidationError("Nieprawidłowa zawartość sekcji kontaktu.");
   const r = value as Record<string, unknown>;

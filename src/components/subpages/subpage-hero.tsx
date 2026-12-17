@@ -12,8 +12,10 @@ export default function SubpageHero({ data, preview = false }: { data: SubpageBl
         <Image
           src={data.imageUrl}
           alt=""
+          data-seo-decorative="true"
           fill
-          priority={!preview}
+          loading="eager"
+          fetchPriority={preview ? "auto" : "high"}
           sizes="100vw"
           className="-z-20 object-cover object-center"
         />

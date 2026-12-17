@@ -47,7 +47,7 @@ test("animated contact cards keep stable list keys and only one direct motion ch
   assert.match(contact, /className="min-w-0"\s*>\s*\{\/\* One direct child/);
   assert.match(
     contact,
-    /<div className="flex min-w-0 items-center justify-center gap-4 text-left lg:gap-5">/,
+    /<div className="flex min-w-0 items-center justify-start gap-4 text-left lg:gap-5 xl:justify-center">/,
   );
 });
 test("email remains linked, readable and uses a stable break only after @", () => {

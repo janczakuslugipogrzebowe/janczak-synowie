@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import SubpageHero from "@/components/subpages/subpage-hero";
 import SubpageBottomCta from "@/components/subpages/subpage-bottom-cta";
@@ -6,10 +7,12 @@ import GalleryAboutSection from "@/components/gallery/gallery-about-section";
 import { getPublishedGalleryData } from "@/lib/gallery/data";
 import { getPublishedSubpageBlock } from "@/lib/subpages/data";
 import { getPublishedSiteSettings } from "@/lib/settings/data";
-export const metadata: Metadata = {
-  title: "Galeria | Janczak i Synowie",
-  description: "Poznaj naszą siedzibę, pojazdy, wyposażenie i oprawę florystyczną uroczystości.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/galeria", {
+    title: "Galeria",
+    description: "Poznaj naszą siedzibę, pojazdy, wyposażenie i oprawę florystyczną uroczystości.",
+  });
+}
 export default async function GalleryPage() {
   const [hero, albumsData, about, bottom, library, settings] = await Promise.all([
     getPublishedSubpageBlock("galeria", "hero"),

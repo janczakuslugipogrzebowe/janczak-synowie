@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 /** Public hero model and shared, strict validation. No sensitive data. */
 export type HeroContent = {
   eyebrow: string;
@@ -32,7 +33,7 @@ export const DEFAULT_HERO: HeroContent = {
   headlineSecond: "W najważniejszych chwilach.",
   description:
     "Janczak i Synowie – Usługi Pogrzebowe. Rodzinna firma z Żelazkowa. Godność, wsparcie i doświadczenie, gdy jest to najbardziej potrzebne.",
-  imageUrl: "/hero.png",
+  imageUrl: "/hero.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   overlayOpacity: 65,
@@ -105,7 +106,7 @@ export function safeHref(href: string): boolean {
 export function safeImageUrl(href: string): boolean {
   // This value is placed inside a CSS url() string; disallow CSS-breaking characters.
   if (/["'\\()<>\u0000-\u0020]/.test(href)) return false;
-  if (href === "/hero.png") return true;
+  if (href === "/hero.webp") return true;
   try {
     const url = new URL(href);
     return (
@@ -123,6 +124,7 @@ export function safeImageUrl(href: string): boolean {
 
 /** Whitelist known fields, reject dangerous paths and oversized values. */
 export function parseHero(value: unknown): HeroContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HeroValidationError("Niepoprawny format danych sekcji Hero.");
   const data = value as Record<string, unknown>;
@@ -156,7 +158,7 @@ export function parseHero(value: unknown): HeroContent {
     detailThree: boundedString(data, "detailThree", 50),
   };
   if (!safeImageUrl(hero.imageUrl))
-    throw new HeroValidationError("Zdjęcie: /hero.png lub publiczny obraz z Vercel Blob.");
+    throw new HeroValidationError("Zdjęcie: /hero.webp lub publiczny obraz z Vercel Blob.");
   if (!safeHref(hero.primaryHref) || !safeHref(hero.secondaryHref))
     throw new HeroValidationError("Link: dozwolone /ścieżka, tel: lub https://.");
   return hero;

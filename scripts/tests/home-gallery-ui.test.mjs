@@ -47,5 +47,5 @@ test("preview background is eager and fallback asset matches public filename", (
   const gallery = read("src/components/home-gallery/home-gallery-section.tsx");
   const schema = read("src/lib/home-gallery/schema.ts");
   assert.match(gallery, /loading=\{preview \? "eager" : "lazy"\}/);
-  assert.match(schema, /backgroundImageUrl: "\/galeria-home-tlo\.png"/);
+  assert.match(schema, /backgroundImageUrl: "\/galeria-home-tlo\.webp"/);
 });

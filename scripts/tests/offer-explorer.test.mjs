@@ -10,7 +10,7 @@ import { tallestServiceCardHeight, expandedOfferGridHeight } from "../../src/lib
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (relative) => readFileSync(resolve(root, relative), "utf8");
 
-test("offer shows a single active category with sticky accessible tabs and navigable deep-links", () => {
+test("legacy explorer remains intact; public overview exposes real service links", () => {
   const source = read("src/components/offer/offer-explorer.tsx");
   const page = read("src/app/(site)/oferta/page.tsx");
   assert.match(source, /role="tablist"/);
@@ -26,20 +26,20 @@ test("offer shows a single active category with sticky accessible tabs and navig
   assert.match(source, /categoryCover\(active\s*,\s*catalog\.items\)/);
   assert.match(source, /onError=\{\(\) => setFailed\(true\)\}/);
   assert.doesNotMatch(source, /groups\.map\(/);
-  assert.match(page, /<OfferExplorer\s+intro=\{intro\}\s+heading=\{catalog\}\s+catalog=\{services\}\s*\/>/);
+  assert.match(page, /<OfferOverview\s+intro=\{intro\}\s+heading=\{catalog\}\s+catalog=\{services\}\s*\/>/);
 });
 
 test("service details reuse the public preview in admin; CMS copy is separated from service editing", () => {
   const admin = read("src/components/admin/offer-service-editor.tsx");
   const overview = read("src/components/admin/offer-page-editor.tsx");
   const shell = read("src/components/admin/admin-shell.tsx");
-  assert.match(admin, /import \{ ServiceEntry \}/);
-  assert.match(admin, /<ServiceEntry\s+item\s*=/);
+  assert.match(admin, /import ServicePageContent/);
+  assert.match(admin, /<ServicePageContent\s+item\s*=/);
   assert.match(admin, /beforeunload/);
   assert.match(admin, /Podstawowe/);
   assert.match(admin, /Zakres i opis/);
   assert.match(admin, /Pytania i odpowiedzi/);
-  assert.match(overview, /<OfferExplorer\s+intro=\{intro\.draft\}/);
+  assert.match(overview, /<OfferOverview\s+intro=\{intro\.draft\}/);
   assert.match(overview, /Otwórz menedżer usług/);
   assert.match(shell, /Przegląd oferty/);
 });

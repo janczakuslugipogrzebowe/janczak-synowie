@@ -177,7 +177,7 @@ export function ObituariesSharedEditor({ section }: { section: "hero" | "bottom"
       )}
       <Field
         label="Zdjęcie w tle"
-        hint={`Plik w public/: ${section === "hero" ? "hero-nekrologi.png" : "bottom-nekrologi.png"}`}
+        hint={`Plik w public/: ${section === "hero" ? "hero-nekrologi.webp" : "bottom-nekrologi.webp"}`}
       >
         <input
           className={fieldClass}

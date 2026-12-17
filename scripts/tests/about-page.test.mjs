@@ -22,46 +22,87 @@ const validationSource = source.replace(
   }`,
 );
 if (validationSource === source) throw new Error("Nie znaleziono importu walidatora zdjęć.");
-await writeFile(fixture, validationSource);
+await writeFile(
+  fixture,
+  validationSource.replace(
+    'from "../public-images.ts"',
+    `from "${new URL("../../src/lib/public-images.ts", import.meta.url).href}"`,
+  ),
+);
 const schema = await import(pathToFileURL(fixture).href);
 await rm(temporary, { recursive: true, force: true });
 
 test("O nas has four independently editable body sections with dedicated imagery", () => {
   assert.deepEqual(schema.ABOUT_SECTIONS, ["history", "people", "values", "village"]);
-  assert.equal(schema.ABOUT_DEFAULTS.history.imageUrl, "/onas1.jpg");
-  assert.equal(schema.ABOUT_DEFAULTS.people.imageUrl, "/onas2.jpg");
-  assert.equal(schema.ABOUT_DEFAULTS.village.imageUrl, "/onas3.jpg");
+  assert.equal(schema.ABOUT_DEFAULTS.history.imageUrl, "/onas1.webp");
+  assert.equal(schema.ABOUT_DEFAULTS.people.imageUrl, "/onas2.webp");
+  assert.equal(schema.ABOUT_DEFAULTS.village.imageUrl, "/onas3.webp");
   assert.deepEqual(schema.ABOUT_DEFAULTS.people.people, []);
   assert.deepEqual(schema.ABOUT_DEFAULTS.history.milestones, []);
 });
 
 test("all default O nas sections validate and preserve content", () => {
   for (const section of schema.ABOUT_SECTIONS) {
-    assert.deepEqual(schema.parseAboutSection(section, schema.ABOUT_DEFAULTS[section]), schema.ABOUT_DEFAULTS[section]);
+    assert.deepEqual(
+      schema.parseAboutSection(section, schema.ABOUT_DEFAULTS[section]),
+      schema.ABOUT_DEFAULTS[section],
+    );
   }
 });
 
 test("reject unknown keys, malformed photos and unsupported scales", () => {
-  assert.throws(() => schema.parseAboutSection("history", { ...schema.ABOUT_DEFAULTS.history, dangerousHtml: "<script>" }), /Nieznane pole/);
-  assert.throws(() => schema.parseAboutSection("village", { ...schema.ABOUT_DEFAULTS.village, imageUrl: "https://example.com/unknown.jpg" }), /Zdjęcie/);
-  assert.throws(() => schema.parseAboutSection("people", { ...schema.ABOUT_DEFAULTS.people, headingScale: 1000 }), /zakresie/);
+  assert.throws(
+    () =>
+      schema.parseAboutSection("history", { ...schema.ABOUT_DEFAULTS.history, dangerousHtml: "<script>" }),
+    /Nieznane pole/,
+  );
+  assert.throws(
+    () =>
+      schema.parseAboutSection("village", {
+        ...schema.ABOUT_DEFAULTS.village,
+        imageUrl: "https://example.com/unknown.jpg",
+      }),
+    /Zdjęcie/,
+  );
+  assert.throws(
+    () => schema.parseAboutSection("people", { ...schema.ABOUT_DEFAULTS.people, headingScale: 1000 }),
+    /zakresie/,
+  );
 });
 
 test("unverified people and events are optional, but confirmed entries are validated", () => {
   const person = { name: "Anna Nowak", role: "Współwłaścicielka", description: "Pomaga rodzinom." };
   const result = schema.parseAboutSection("people", { ...schema.ABOUT_DEFAULTS.people, people: [person] });
   assert.deepEqual(result.people, [person]);
-  assert.throws(() => schema.parseAboutSection("people", { ...schema.ABOUT_DEFAULTS.people, people: [{ name: "", role: "", description: "" }] }), /imię i nazwisko/);
-  assert.throws(() => schema.parseAboutSection("values", { ...schema.ABOUT_DEFAULTS.values, principles: [] }), /przynajmniej/);
+  assert.throws(
+    () =>
+      schema.parseAboutSection("people", {
+        ...schema.ABOUT_DEFAULTS.people,
+        people: [{ name: "", role: "", description: "" }],
+      }),
+    /imię i nazwisko/,
+  );
+  assert.throws(
+    () => schema.parseAboutSection("values", { ...schema.ABOUT_DEFAULTS.values, principles: [] }),
+    /przynajmniej/,
+  );
 });
 
 test("new frontend uses shared hero and CTA plus all four editable sections", async () => {
   const page = await read("src/app/(site)/o-nas/page.tsx");
-  for (const fragment of ["SubpageHero", "AboutHistorySection", "AboutPeopleSection", "AboutValuesSection", "AboutVillageSection", "SubpageBottomCta"]) assert.ok(page.includes(fragment), fragment);
+  for (const fragment of [
+    "SubpageHero",
+    "AboutHistorySection",
+    "AboutPeopleSection",
+    "AboutValuesSection",
+    "AboutVillageSection",
+    "SubpageBottomCta",
+  ])
+    assert.ok(page.includes(fragment), fragment);
   const shared = await read("src/lib/subpages/schema.ts");
   assert.ok(shared.includes('slug === "o-nas"'));
-  assert.ok(shared.includes('/hero-onas.png'));
-  assert.ok(shared.includes('/bottom-onas.png'));
+  assert.ok(shared.includes("/hero-onas.webp"));
+  assert.ok(shared.includes("/bottom-onas.webp"));
 });
 
 test("admin offers six sections, preview, drafts and publishes to protected routes", async () => {
@@ -80,13 +121,15 @@ test("legacy O nas copy stays available and the existing Firestore document isn'
   const data = await read("src/lib/about-page/data.ts");
   assert.ok(data.includes('getPublishedPage("o-nas")'));
   assert.ok(data.includes('getAdminPageState("o-nas")'));
-  assert.ok(data.includes('subpage-o-nas-${section}'));
+  assert.ok(data.includes("subpage-o-nas-${section}"));
   assert.equal(data.includes("batch.delete"), false);
 });
 
 test("history photo occupies wider editorial column rather than a constrained narrow square", async () => {
   const components = await read("src/components/about/about-sections.tsx");
-  const history = components.split("export function AboutHistorySection")[1].split("export function AboutPeopleSection")[0];
+  const history = components
+    .split("export function AboutHistorySection")[1]
+    .split("export function AboutPeopleSection")[0];
   assert.match(history, /lg:grid-cols-\[minmax\(0,\.86fr\)_minmax\(0,1\.14fr\)\]/);
   assert.match(history, /lg:aspect-\[6\/5\]/);
   assert.doesNotMatch(history, /max-w-\[850px\]/);

@@ -128,7 +128,7 @@ function SectionEditor({ section }: { section: SubpageSection }) {
               </Field>
             )}
             {(section === "hero" || section === "bottom") && (
-              <Field label="Zdjęcie w tle" hint="Wpisz adres zdjęcia, np. /hero-galeria.png.">
+              <Field label="Zdjęcie w tle" hint="Wpisz adres zdjęcia, np. /hero-galeria.webp.">
                 <input
                   className={fieldClass}
                   value={ed.draft.imageUrl}

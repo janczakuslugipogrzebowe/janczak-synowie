@@ -50,3 +50,6 @@ next-env.d.ts
 *firebase-adminsdk*.json
 *service-account*.json
 *service_account*.json
+
+# Local backup created by SEO patch installer
+/.seo-backup-*/

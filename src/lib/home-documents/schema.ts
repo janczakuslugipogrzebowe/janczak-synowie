@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type HomeDocumentsContent = {
   eyebrow: string;
   headline: string;
@@ -19,7 +20,7 @@ export const DEFAULT_HOME_DOCUMENTS: HomeDocumentsContent = {
   description:
     "Wiemy, że w trudnych chwilach formalności mogą być dodatkowym obciążeniem. Zebraliśmy w jednym miejscu dokumenty pomocne w organizacji pożegnania i ubieganiu się o zasiłek pogrzebowy.",
   buttonLabel: "Przejdź do dokumentów",
-  imageUrl: "/dokumenty-home.png",
+  imageUrl: "/dokumenty-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   overlayOpacity: 33,
@@ -37,6 +38,7 @@ export class HomeDocumentsValidationError extends Error {
 }
 
 export function parseHomeDocuments(raw: unknown): HomeDocumentsContent {
+  raw = normalizePublicImages(raw);
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     throw new HomeDocumentsValidationError("Nieprawidłowa zawartość sekcji Dokumenty.");
   const obj = raw as Record<string, unknown>;

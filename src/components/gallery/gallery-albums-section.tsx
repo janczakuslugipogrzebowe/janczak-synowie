@@ -36,10 +36,11 @@ export default function GalleryAlbumsSection({
         </header>
         {active.length ? (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2 3xl:gap-9">
-            {active.map((a) => (
+            {active.map((a, index) => (
               <GalleryAlbumCard
                 key={a.id}
                 album={a}
+                eager={index < 2}
                 count={photos.filter((p) => p.published && galleryPhotoAlbum(p) === a.id).length}
               />
             ))}

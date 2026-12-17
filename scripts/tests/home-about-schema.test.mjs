@@ -30,7 +30,7 @@ test("responsive settings cannot exceed the approved bounds", () => {
   assert.equal(parseHomeAbout({ ...DEFAULT_HOME_ABOUT, headingScale: 115 }).headingScale, 115);
 });
 test("trusted image and navigation URLs are accepted", () => {
-  assert.equal(safeAboutImage("/o-nas-home.png"), true);
+  assert.equal(safeAboutImage("/o-nas-home.webp"), true);
   assert.equal(safeAboutImage("https://cdn.public.blob.vercel-storage.com/intro.png"), true);
   assert.equal(safeAboutImage("https://cdn.public.blob.vercel-storage.com.evil.com/p.png"), false);
   assert.equal(safeAboutLink("/o-nas"), true);

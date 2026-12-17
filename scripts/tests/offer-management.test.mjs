@@ -69,7 +69,16 @@ test("live migration parser preserves IDs, order, copy and data security", async
     const source = read("src/lib/offer/service-catalog.ts");
     const schemaUrl = pathToFileURL(resolve(root, "src/lib/offer/schema.ts")).href;
     const temp = join(tmp, "service-catalog.ts");
-    writeFileSync(temp, source.replace('from "./schema"', `from "${schemaUrl}"`));
+    writeFileSync(
+      temp,
+      source
+        .replace(
+          'from "../public-images.ts"',
+          `from "${new URL("../../src/lib/public-images.ts", import.meta.url).href}"`,
+        )
+        .replace('from "./schema"', `from "${schemaUrl}"`)
+        .replace('from "../seo/schema.ts"', `from "${new URL("../seo/schema.ts", schemaUrl).href}"`),
+    );
     const {
       fromLegacyOffer,
       DEFAULT_SERVICE_CATALOG,

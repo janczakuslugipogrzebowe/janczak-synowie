@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import SubpageHero from "@/components/subpages/subpage-hero";
 import SubpageBottomCta from "@/components/subpages/subpage-bottom-cta";
@@ -7,11 +8,18 @@ import { getPublishedSubpageBlock } from "@/lib/subpages/data";
 import { getPublishedSiteSettings } from "@/lib/settings/data";
 import { getPublishedObituariesPageSection } from "@/lib/obituaries-page/data";
 
-export const metadata: Metadata = {
-  title: "Nekrologi | Janczak i Synowie",
-  description: "Nekrologi i informacje o uroczystościach pożegnalnych – Janczak i Synowie, Żelazków.",
-  robots: { index: false, follow: true },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Query>;
+}): Promise<Metadata> {
+  const q = await searchParams;
+  return pageMetadata("/nekrologi", {
+    index: !q.q && !q.cursor,
+    title: "Nekrologi",
+    description: "Nekrologi i informacje o uroczystościach pożegnalnych – Janczak i Synowie, Żelazków.",
+  });
+}
 
 type Query = { q?: string | string[]; cursor?: string | string[] };
 

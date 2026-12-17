@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type FloristFeature = { title: string; description: string };
 export type HomeFloristContent = {
   eyebrow: string;
@@ -29,7 +30,7 @@ export const DEFAULT_HOME_FLORIST: HomeFloristContent = {
     "Prowadzimy również własną kwiaciarnię Zielona Przystań. Tworzymy kompozycje kwiatowe na różne okazje, a także wieńce, wiązanki i dekoracje pogrzebowe. Dzięki temu możemy zadbać o organizację pożegnania i jego oprawę florystyczną w jednym miejscu.",
   buttonLabel: "Poznaj ofertę kwiaciarni",
   buttonHref: "/oferta#kwiaciarnia",
-  imageUrl: "/kwiaciarnia-home.png",
+  imageUrl: "/kwiaciarnia-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   overlayOpacity: 32,
@@ -84,6 +85,7 @@ export function safeFloristHref(value: string): boolean {
 }
 
 export function parseHomeFlorist(value: unknown): HomeFloristContent {
+  value = normalizePublicImages(value);
   if (!value || typeof value !== "object" || Array.isArray(value))
     throw new HomeFloristValidationError("Nieprawidłowa zawartość sekcji kwiaciarni.");
   const obj = value as Record<string, unknown>;

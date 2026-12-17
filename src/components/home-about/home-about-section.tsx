@@ -68,6 +68,7 @@ export default function HomeAboutSection({
           <Image
             src={data.imageUrl}
             alt=""
+            data-seo-decorative="true"
             fill
             quality={75}
             loading="eager"
@@ -124,6 +125,7 @@ export default function HomeAboutSection({
           <Image
             src={data.imageUrl}
             alt=""
+            data-seo-decorative="true"
             fill
             quality={75}
             loading="eager"

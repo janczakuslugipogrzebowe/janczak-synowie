@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 /** Images may be local public assets or public Vercel Blob files only. */
 export function safeOfferImage(url: string): boolean {
   if (typeof url !== "string" || url.length > 500 || /["'\\()< >\u0000-\u0020]/.test(url)) return false;
@@ -143,7 +144,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
           "Koordynacja przygotowań",
           "Pomoc w wyborze oprawy pożegnania",
         ],
-        "/uslugi1-home.png",
+        "/uslugi1-home.webp",
       ),
       service(
         "oprawa-uroczystosci",
@@ -156,7 +157,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
           "Oprawa muzyczna",
           "Uzgodnienie indywidualnych elementów ceremonii",
         ],
-        "/uslugi-home.png",
+        "/uslugi-home.webp",
         "compact",
       ),
       service(
@@ -170,7 +171,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
           "Sprawy związane z transportem międzynarodowym",
           "Uzgodnienie niezbędnych formalności",
         ],
-        "/uslugi2-home.png",
+        "/uslugi2-home.webp",
       ),
       service(
         "pogrzeby-w-kraju-i-za-granica",
@@ -183,7 +184,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
           "Koordynacja organizacji uroczystości",
           "Pomoc w zaplanowaniu transportu",
         ],
-        "/uslugi2-home.png",
+        "/uslugi2-home.webp",
         "compact",
       ),
       service(
@@ -193,7 +194,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
         "W ramach oferty dostępna jest możliwość zorganizowania przejazdu autokarem.",
         "Szczegóły i dostępność uzgadniamy podczas przygotowania uroczystości.",
         ["Ustalenie potrzeb przewozowych", "Omówienie trasy i organizacji przejazdu"],
-        "/uslugi2-home.png",
+        "/uslugi2-home.webp",
         "compact",
       ),
       service(
@@ -203,7 +204,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
         "Oferujemy wybór elementów wyposażenia potrzebnych do organizacji pochówku.",
         "Przedstawiamy dostępne trumny, urny i krzyże oraz pomagamy dobrać rozwiązanie do rodzaju ceremonii i oczekiwań rodziny.",
         ["Trumny", "Urny", "Krzyże"],
-        "/uslugi3-home.png",
+        "/uslugi3-home.webp",
       ),
       service(
         "kremacje",
@@ -212,7 +213,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
         "Pomagamy w organizacji uroczystości związanej z kremacją.",
         "Wyjaśniamy dostępne możliwości, formalności oraz przebieg przygotowań i ustalamy z rodziną szczegóły pożegnania.",
         ["Omówienie dostępnych form pożegnania", "Pomoc przy organizacji kremacji", "Dobór urny"],
-        "/uslugi3-home.png",
+        "/uslugi3-home.webp",
         "compact",
       ),
       service(
@@ -222,7 +223,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
         "Pomagamy w organizacji czynności związanych z ekshumacją.",
         "Zakres i termin realizacji są uzależnione od wymaganych formalności oraz obowiązujących przepisów. Szczegóły omawiamy indywidualnie.",
         ["Informacje o wymaganych formalnościach", "Ustalenie organizacji działań"],
-        "/uslugi1-home.png",
+        "/uslugi1-home.webp",
         "compact",
       ),
       service(
@@ -232,7 +233,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
         "W naszej ofercie znajduje się również odzież okolicznościowa.",
         "Informacje o dostępnych wariantach i doborze przekazujemy podczas bezpośredniej rozmowy.",
         ["Dobór odzieży okolicznościowej", "Informacje o aktualnej dostępności"],
-        "/uslugi3-home.png",
+        "/uslugi3-home.webp",
         "compact",
       ),
       service(
@@ -242,7 +243,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
         "Udzielamy informacji o dostępnych pomnikach i nagrobkach.",
         "Możliwości i szczegóły oferty przedstawiamy indywidualnie, z uwzględnieniem potrzeb rodziny.",
         ["Pomniki", "Nagrobki", "Indywidualne ustalenia"],
-        "/uslugi3-home.png",
+        "/uslugi3-home.webp",
         "compact",
       ),
     ],
@@ -307,7 +308,7 @@ export const OFFER_DEFAULTS: OfferContentMap = {
     description:
       "W naszej kwiaciarni przygotowujemy wieńce, wiązanki i kompozycje kwiatowe, które towarzyszą ostatniemu pożegnaniu. Oferujemy również kwiaty cięte i doniczkowe oraz bukiety okolicznościowe.",
     points: ["Wieńce i wiązanki pogrzebowe", "Kompozycje kwiatowe", "Bukiety okolicznościowe"],
-    imageUrl: "/kwiaciarnia-home.png",
+    imageUrl: "/kwiaciarnia-home.webp",
     imagePositionX: 50,
     imagePositionY: 50,
     hours: "Poniedziałek–piątek 8:00–17:00 · Sobota 8:00–15:00",
@@ -361,6 +362,7 @@ const heading = (v: Record<string, unknown>) => ({
   headingScale: scale(v.headingScale),
 });
 export function parseOfferSection<S extends OfferSection>(section: S, raw: unknown): OfferContentMap[S] {
+  raw = normalizePublicImages(raw);
   const shared = ["eyebrow", "title", "description", "headingScale"];
   if (section === "intro") {
     const intro = heading(obj(raw, shared, section));

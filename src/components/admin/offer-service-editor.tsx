@@ -5,7 +5,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { TbArrowLeft, TbCheck, TbPhoto, TbPlus, TbTrash } from "react-icons/tb";
-import { ServiceEntry } from "@/components/offer/offer-explorer";
+import type { SubpageBlock } from "@/lib/subpages/schema";
+import type { SiteSettings } from "@/lib/settings/schema";
+import { demoForService } from "@/lib/offer/service-demo";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import ServiceBlocksEditor from "@/components/admin/service-blocks-editor";
+import ServicePageContent from "@/components/offer/service-page";
+import { emptySeo } from "@/lib/seo/schema";
 import { useCmsEditor } from "@/components/admin/use-cms-editor";
 import EditorState from "@/components/admin/editor-state";
 import { notify } from "@/components/ui/toast-provider";
@@ -22,19 +28,27 @@ import {
   DEFAULT_SERVICE_CATALOG,
   parseServiceCatalog,
   uniqueOfferId,
+  publicServices,
   type ManagedOfferService,
   type ServiceCatalog,
 } from "@/lib/offer/service-catalog";
 
-type Tab = "basic" | "details" | "media" | "faq";
+type Tab = "basic" | "details" | "media" | "faq" | "seo" | "blocks" | "links";
 const TABS: { id: Tab; label: string }[] = [
   { id: "basic", label: "Podstawowe" },
   { id: "details", label: "Zakres i opis" },
   { id: "media", label: "Zdjęcie" },
   { id: "faq", label: "Pytania i odpowiedzi" },
+  { id: "blocks", label: "Sekcje" },
+  { id: "links", label: "Powiązania" },
+  { id: "seo", label: "Podstrona i SEO" },
 ];
 const blank = (catalog: ServiceCatalog): ManagedOfferService => ({
-  id: uniqueOfferId("nowa-usluga", [...catalog.items, ...catalog.categories]),
+  id: uniqueOfferId("nowa-usluga", [
+    ...catalog.items,
+    ...catalog.categories,
+    ...(catalog.retiredSlugs ?? []).map((id) => ({ id })),
+  ]),
   categoryId: catalog.categories[0]?.id ?? "",
   title: "",
   lead: "",
@@ -50,7 +64,21 @@ const blank = (catalog: ServiceCatalog): ManagedOfferService => ({
   faq: [],
 });
 
-export default function OfferServiceEditor({ serviceId }: { serviceId: string }) {
+type AlbumChoice = { id: string; title: string; slug: string; coverUrl: string };
+type DocumentChoice = { id: string; title: string; href: string };
+export default function OfferServiceEditor({
+  serviceId,
+  albums = [],
+  documents = [],
+  bottom,
+  settings,
+}: {
+  serviceId: string;
+  albums?: AlbumChoice[];
+  documents?: DocumentChoice[];
+  bottom?: SubpageBlock;
+  settings?: SiteSettings;
+}) {
   const ed = useCmsEditor<ServiceCatalog>(
     "/api/admin/services",
     DEFAULT_SERVICE_CATALOG,
@@ -75,6 +103,10 @@ export default function OfferServiceEditor({ serviceId }: { serviceId: string })
           base={ed.draft}
           revision={ed.revision}
           isNew={serviceId === "new"}
+          albums={albums}
+          documents={documents}
+          bottom={bottom}
+          settings={settings}
         />
       )}
       {ed.phase === "ready" && serviceId !== "new" && !original && (
@@ -89,18 +121,26 @@ function Form({
   base,
   revision,
   isNew,
+  albums,
+  documents,
+  bottom,
+  settings,
 }: {
   initial: ManagedOfferService;
   base: ServiceCatalog;
   revision: string | null;
   isNew: boolean;
+  albums: AlbumChoice[];
+  documents: DocumentChoice[];
+  bottom?: SubpageBlock;
+  settings?: SiteSettings;
 }) {
   const router = useRouter();
   const [item, setItem] = useState(initial);
   const [tab, setTab] = useState<Tab>("basic");
   const [newPoint, setNewPoint] = useState("");
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState(true);
+  const [demoOpen, setDemoOpen] = useState(false);
   const dirty = JSON.stringify(item) !== JSON.stringify(initial);
   useEffect(() => {
     if (!dirty) return;
@@ -114,9 +154,22 @@ function Form({
   const update = <K extends keyof ManagedOfferService>(key: K, value: ManagedOfferService[K]) =>
     setItem((previous) => ({ ...previous, [key]: value }));
   const payload = () => {
+    const cleaned = {
+      ...item,
+      ...(item.blocks
+        ? { blocks: item.blocks.map((b) => ({ ...b, items: b.items.filter((x) => x.trim()) })) }
+        : {}),
+    };
     const next = isNew
-      ? { ...item, id: uniqueOfferId(item.title, [...base.items, ...base.categories]) }
-      : item;
+      ? {
+          ...cleaned,
+          id: uniqueOfferId(item.title, [
+            ...base.items,
+            ...base.categories,
+            ...(base.retiredSlugs ?? []).map((id) => ({ id })),
+          ]),
+        }
+      : cleaned;
     return {
       ...base,
       items: isNew ? [...base.items, next] : base.items.map((s) => (s.id === item.id ? next : s)),
@@ -183,6 +236,163 @@ function Form({
           ))}
         </div>
         <div id="service-editor-content" role="tabpanel" className="min-h-[470px] space-y-6 p-5 sm:p-7">
+          {tab === "blocks" && (
+            <>
+              <div className="space-y-3 rounded-xl border border-[#e6dfd2] p-4">
+                <h3 className="font-semibold">Hero podstrony</h3>
+                <Field label="Nadtytuł">
+                  <input
+                    className={fieldClass}
+                    maxLength={100}
+                    value={item.heroEyebrow ?? "Zakres naszej pomocy"}
+                    onChange={(e) => update("heroEyebrow", e.target.value)}
+                  />
+                </Field>
+                <p className="text-sm text-[#59695d]">
+                  Zdjęcie usługi jest tłem całej sekcji hero. Zmienisz je i jego kadrowanie w zakładce
+                  Zdjęcie.
+                </p>
+              </div>
+              {demoForService(item) && (
+                <div className="rounded-lg border border-[#e6dfd2] bg-[#f7f3eb] p-4 text-sm">
+                  <p>
+                    Treści demonstracyjne wymagają sprawdzenia przed włączeniem SEO. Można je usunąć lub
+                    dowolnie edytować.
+                  </p>
+                  <button type="button" className={`${subtleButton} mt-3`} onClick={() => setDemoOpen(true)}>
+                    Wczytaj przykład
+                  </button>
+                </div>
+              )}
+              <ConfirmDialog
+                open={demoOpen}
+                title="Wczytać przykładową treść?"
+                description="Zastąpimy dodatkowe moduły przykładową treścią. Podstawowe dane pozostaną bez zmian, a indeksowanie zostanie wyłączone."
+                confirmLabel="Wczytaj przykład"
+                onCancel={() => setDemoOpen(false)}
+                onConfirm={() => {
+                  const demo = demoForService(item);
+                  if (demo)
+                    setItem((prev) => ({
+                      ...prev,
+                      ...demo,
+                      seo: { ...emptySeo(), ...prev.seo, index: false },
+                    }));
+                  setDemoOpen(false);
+                }}
+              />
+              <ServiceBlocksEditor blocks={item.blocks ?? []} onChange={(b) => update("blocks", b)} />
+            </>
+          )}
+          {tab === "links" && (
+            <>
+              {(
+                [
+                  ["relatedIds", "Powiązane usługi", base.items.filter((s) => s.id !== item.id)],
+                  ["albumIds", "Albumy galerii", albums],
+                  ["documentIds", "Dokumenty", documents],
+                ] as const
+              ).map(([key, label, choices]) => (
+                <div key={key} className="space-y-2">
+                  <h3 className="font-semibold">{label}</h3>
+                  {choices.length === 0 && <p className="text-sm">Brak dostępnych pozycji.</p>}
+                  {choices.map((c) => (
+                    <label key={c.id} className="flex gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={item[key]?.includes(c.id) ?? false}
+                        onChange={(e) =>
+                          update(
+                            key,
+                            e.target.checked
+                              ? [...(item[key] ?? []), c.id]
+                              : (item[key] ?? []).filter((id) => id !== c.id),
+                          )
+                        }
+                      />
+                      {c.title}
+                    </label>
+                  ))}
+                </div>
+              ))}
+              <p className="text-xs">Nieopublikowane lub usunięte powiązania nie pojawią się publicznie.</p>
+            </>
+          )}
+          {tab === "seo" && (
+            <>
+              <Field
+                label="Slug podstrony"
+                hint="Puste = adres z identyfikatora. Po publikacji zmiana zachowuje poprzednie adresy."
+              >
+                <input
+                  className={fieldClass}
+                  value={item.slug ?? ""}
+                  placeholder={isNew ? "Automatycznie z nazwy" : item.id}
+                  onChange={(e) => update("slug", e.target.value)}
+                />
+              </Field>
+              <p className="text-xs">
+                Adres: /oferta/{item.slug || (isNew ? "(nadany po zapisie)" : item.id)}
+              </p>
+              <p className="text-sm text-[#59695d]">
+                Każda usługa korzysta ze wspólnego szablonu. Wygląd i moduły zmienisz w zakładce Sekcje.
+              </p>
+              <Field label="ALT zdjęcia">
+                <input
+                  className={fieldClass}
+                  value={item.imageAlt ?? ""}
+                  onChange={(e) => update("imageAlt", e.target.value)}
+                  placeholder="Puste dla dekoracji"
+                />
+              </Field>
+              <label className="flex gap-2">
+                <input
+                  type="checkbox"
+                  checked={item.showInMenu !== false}
+                  onChange={(e) => update("showInMenu", e.target.checked)}
+                />{" "}
+                Pokaż w menu
+              </label>
+              {isNew &&
+                (
+                  [
+                    ["title", "Meta title"],
+                    ["description", "Meta description"],
+                    ["image", "Grafika OG"],
+                    ["imageAlt", "ALT grafiki OG"],
+                    ["ogTitle", "Tytuł udostępniania"],
+                    ["ogDescription", "Opis udostępniania"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <Field key={k} label={label}>
+                    <input
+                      className={fieldClass}
+                      value={item.seo?.[k] ?? ""}
+                      onChange={(e) =>
+                        update("seo", { ...emptySeo(), index: false, ...item.seo, [k]: e.target.value })
+                      }
+                    />
+                  </Field>
+                ))}
+              {!isNew && (
+                <p className="rounded-lg bg-[#f7f3eb] p-4 text-sm">
+                  Indywidualne metadane oraz ALT-y można teraz edytować centralnie w{" "}
+                  <Link href="/admin/seo" className="font-semibold underline">
+                    SEO → Podstrony / Zdjęcia i ALT
+                  </Link>
+                  . Opublikowane nadpisania SEO mają pierwszeństwo przed wartościami źródłowymi.
+                </p>
+              )}
+              <label className="flex gap-2">
+                <input
+                  type="checkbox"
+                  checked={item.seo?.index === true}
+                  onChange={(e) => update("seo", { ...emptySeo(), ...item.seo, index: e.target.checked })}
+                />{" "}
+                Treść sprawdzona – zezwalaj na indeksowanie
+              </label>
+            </>
+          )}
           {tab === "basic" && (
             <>
               <Field label="Nazwa usługi">
@@ -206,7 +416,7 @@ function Form({
                   ))}
                 </select>
               </Field>
-              <Field label="Krótki opis" hint="Widoczny zawsze, nawet gdy usługa jest zwinięta.">
+              <Field label="Krótki opis" hint="Widoczny na karcie usługi oraz w sekcji hero podstrony.">
                 <textarea
                   rows={4}
                   maxLength={500}
@@ -235,8 +445,8 @@ function Form({
                 </select>
               </Field>
               <p className="text-xs leading-relaxed text-[#708072]">
-                Bezpośredni link do usługi: <code>/oferta#{item.id}</code>. Identyfikator pozostaje stały po
-                zmianie tytułu.
+                Bezpośredni link do usługi: <code>/oferta/{item.slug || item.id}</code>. Identyfikator
+                pozostaje stały po zmianie tytułu.
               </p>
             </>
           )}
@@ -315,11 +525,11 @@ function Form({
             <>
               <Field
                 label="Zdjęcie usługi"
-                hint="Zdjęcie będzie widoczne w rozwiniętych szczegółach. Może również służyć jako zdjęcie kategorii, jeśli kategoria nie ma własnego."
+                hint="Zdjęcie jest tłem całej sekcji hero oraz zdjęciem karty usługi. Może również służyć jako zdjęcie kategorii, jeśli kategoria nie ma własnego."
               >
                 <input
                   className={fieldClass}
-                  placeholder="/uslugi1-home.png"
+                  placeholder="/uslugi1-home.webp"
                   value={item.imageUrl}
                   onChange={(e) => update("imageUrl", e.target.value)}
                 />
@@ -370,7 +580,7 @@ function Form({
           {tab === "faq" && (
             <>
               <p className="text-sm leading-relaxed text-[#647665]">
-                Opcjonalne pytania i odpowiedzi będą widoczne dopiero po rozwinięciu danej usługi.
+                Opcjonalne pytania i odpowiedzi pojawią się w sekcji FAQ podstrony usługi.
               </p>
               {item.faq.map((entry, i) => (
                 <div key={i} className="space-y-4 rounded-xl border border-[#e6ddd0] bg-[#faf8f3] p-4">
@@ -457,24 +667,29 @@ function Form({
             <p className="text-[.7rem] font-bold uppercase tracking-[.18em] text-[#a08255]">
               Podgląd na żywo
             </p>
-            <h2 className="mt-2 font-display text-2xl text-[#1e3829]">Widok w katalogu</h2>
+            <h2 className="mt-2 font-display text-2xl text-[#1e3829]">Widok podstrony</h2>
           </div>
           <div className="overflow-hidden rounded-xl border border-[#e7e0d4] bg-[#f7f3eb]">
-            <ServiceEntry
+            <ServicePageContent
               item={{
                 ...item,
                 title: item.title || "Nazwa usługi",
-                lead: item.lead || "Krótki opis usługi",
                 imageUrl: imageSafe ? item.imageUrl : "",
               }}
-              open={open}
-              onToggle={() => setOpen((value) => !value)}
-              reduced
               preview
+              bottom={bottom}
+              settings={settings}
+              phone={settings?.primaryPhone}
+              albums={albums.filter((a) => item.albumIds?.includes(a.id))}
+              documents={documents.filter((d) => item.documentIds?.includes(d.id))}
+              related={publicServices(base)
+                .filter((s) => s.id !== item.id && (!item.relatedIds || item.relatedIds.includes(s.id)))
+                .slice(0, 3)}
             />
           </div>
           <p className="mt-4 text-xs leading-relaxed text-[#6f7d70]">
-            W podglądzie używamy tego samego komponentu, co na publicznej stronie. Zdjęcie jest opcjonalne.
+            Podgląd korzysta z renderera podstrony i pokazuje bieżące zdjęcie hero oraz ustawienia kadrowania.
+            Proporcje zależą od szerokości podglądu.
           </p>
         </div>
       </aside>

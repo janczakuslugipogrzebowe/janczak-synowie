@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import SubpageHero from "@/components/subpages/subpage-hero";
 import SubpageBottomCta from "@/components/subpages/subpage-bottom-cta";
@@ -11,11 +12,13 @@ import { getPublishedSubpageBlock } from "@/lib/subpages/data";
 import { getPublishedAboutSection } from "@/lib/about-page/data";
 import { getPublishedSiteSettings } from "@/lib/settings/data";
 
-export const metadata: Metadata = {
-  title: "O nas",
-  description:
-    "Poznaj rodzinną firmę pogrzebową Janczak i Synowie z Żelazkowa: historię działalności, ludzi, podejście do rodzin i lokalne korzenie.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/o-nas", {
+    title: "O nas",
+    description:
+      "Poznaj rodzinną firmę pogrzebową Janczak i Synowie z Żelazkowa: historię działalności, ludzi, podejście do rodzin i lokalne korzenie.",
+  });
+}
 export default async function AboutPage() {
   const [hero, history, people, values, village, bottom, settings] = await Promise.all([
     getPublishedSubpageBlock("o-nas", "hero"),

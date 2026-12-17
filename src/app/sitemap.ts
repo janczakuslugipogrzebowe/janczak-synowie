@@ -1,20 +1,33 @@
 import type { MetadataRoute } from "next";
-import { getSitemapObituaries } from "@/lib/obituaries/data";
+import { getPageRegistry } from "@/lib/seo/registry";
+import { getSeo } from "@/lib/seo/data";
+import { getPageOverride } from "@/lib/seo/records";
+import { resolveMetadata } from "@/lib/seo/resolve";
+import { siteUrl, productionIndexing } from "@/lib/seo/site-url";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const base = (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-      : "https://janczak-synowie.vercel.app")
-  ).replace(/\/$/, "");
-  const entries = await getSitemapObituaries();
-  return [
-    { url: `${base}/nekrologi`, changeFrequency: "weekly", priority: 0.7 },
-    ...entries.map((item) => ({
-      url: `${base}/nekrologi/${item.slug}`,
-      lastModified: new Date(item.updatedAt),
-      changeFrequency: "monthly" as const,
-      priority: 0.5,
-    })),
-  ];
+  const seo = await getSeo();
+  if (!productionIndexing() || !seo.enabled) return [];
+  const pages = await getPageRegistry(),
+    domain = siteUrl();
+  const items = await Promise.all(
+    pages.map(async (p) => {
+      const m = resolveMetadata(
+        seo,
+        p.path,
+        p.fallback,
+        (await getPageOverride(p.id)) ?? p.legacy ?? seo.pages[p.path],
+        domain,
+        true,
+      );
+      return m.index && m.canonical === domain + p.path
+        ? {
+            url: domain + p.path,
+            ...(p.updatedAt && Number.isFinite(Date.parse(p.updatedAt))
+              ? { lastModified: new Date(p.updatedAt) }
+              : {}),
+          }
+        : null;
+    }),
+  );
+  return items.filter((x): x is NonNullable<typeof x> => x !== null);
 }

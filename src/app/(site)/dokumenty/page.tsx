@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo/metadata";
 import type { Metadata } from "next";
 import SubpageHero from "@/components/subpages/subpage-hero";
 import SubpageBottomCta from "@/components/subpages/subpage-bottom-cta";
@@ -8,11 +9,13 @@ import { getPublishedDocumentsPageSection } from "@/lib/documents-page/data";
 import { getPublishedDocumentsLibrary } from "@/lib/documents/data";
 import { getPublishedSiteSettings } from "@/lib/settings/data";
 
-export const metadata: Metadata = {
-  title: "Dokumenty | Janczak i Synowie",
-  description:
-    "Przydatne dokumenty i formularze do pobrania, w tym wnioski o zasiłek pogrzebowy ZUS, KRUS, WBE i MSWiA. Janczak i Synowie – Żelazków.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return pageMetadata("/dokumenty", {
+    title: "Dokumenty",
+    description:
+      "Przydatne dokumenty i formularze do pobrania, w tym wnioski o zasiłek pogrzebowy ZUS, KRUS, WBE i MSWiA. Janczak i Synowie – Żelazków.",
+  });
+}
 
 export default async function DocumentsPage() {
   const [hero, downloads, guidance, bottom, library, settings] = await Promise.all([

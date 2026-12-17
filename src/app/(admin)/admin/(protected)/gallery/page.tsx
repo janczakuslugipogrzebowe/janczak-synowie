@@ -104,7 +104,7 @@ export default function GalleryManager() {
         title: "Nowe zdjęcie",
         description: "",
         alt: "Nowe zdjęcie w galerii",
-        imageUrl: "/galeria1-home.png",
+        imageUrl: "/galeria1-home.webp",
         published: false,
         albumId: "",
         createdAt: new Date().toISOString(),
@@ -315,7 +315,7 @@ export default function GalleryManager() {
                   onChange={(e) => change("alt", e.target.value)}
                 />
               </Field>
-              <Field label="Adres zdjęcia" hint="Wpisz adres zdjęcia, np. /galeria1-home.png.">
+              <Field label="Adres zdjęcia" hint="Wpisz adres zdjęcia, np. /galeria1-home.webp.">
                 <input
                   className={fieldClass}
                   value={active.imageUrl}

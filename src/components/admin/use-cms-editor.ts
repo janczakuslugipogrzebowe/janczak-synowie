@@ -94,6 +94,7 @@ export function useCmsEditor<T extends object>(endpoint: string, defaults: T, pa
   }
   return {
     draft,
+    published,
     revision,
     phase,
     error,

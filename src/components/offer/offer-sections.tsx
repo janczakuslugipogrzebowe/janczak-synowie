@@ -1,4 +1,4 @@
-import Image from "next/image";
+import ManagedImage from "@/components/seo/managed-image";
 import Link from "next/link";
 import { TbArrowUpRight, TbCheck, TbFileText } from "react-icons/tb";
 import SectionEyebrow from "@/components/subpages/section-eyebrow";
@@ -115,7 +115,8 @@ export function OfferFloristSection({ data }: { data: OfferFlorist }) {
       <SubpageContainer className="grid items-center gap-[clamp(2.5rem,5vw,7rem)] lg:grid-cols-[.92fr_1.08fr]">
         <div className="relative min-h-[320px] overflow-hidden rounded-[1.4rem] bg-[#d9e1d5] shadow-[0_20px_60px_-37px_rgba(27,42,29,.33)] lg:min-h-[560px]">
           {data.imageUrl && (
-            <Image
+            <ManagedImage
+              source="offer:florist"
               src={data.imageUrl}
               alt="Kompozycje kwiatowe z kwiaciarni"
               fill

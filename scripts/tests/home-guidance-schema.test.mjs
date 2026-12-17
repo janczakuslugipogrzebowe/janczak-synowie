@@ -24,7 +24,7 @@ test("malformed data, unsafe image and external link are rejected", () => {
   assert.throws(() =>
     parseHomeGuidance({ ...DEFAULT_HOME_GUIDANCE, offerButtonHref: "https://example.com/" }),
   );
-  assert.equal(safeGuidanceImage("/co-zrobic-home.png"), true);
+  assert.equal(safeGuidanceImage("/co-zrobic-home.webp"), true);
 });
 test("four validated steps, no unknown fields and no control characters", () => {
   assert.throws(() =>

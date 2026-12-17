@@ -71,6 +71,7 @@ export default function HomeGallerySection({
       <Image
         src={data.backgroundImageUrl}
         alt=""
+        data-seo-decorative="true"
         fill
         loading={preview ? "eager" : "lazy"}
         quality={75}

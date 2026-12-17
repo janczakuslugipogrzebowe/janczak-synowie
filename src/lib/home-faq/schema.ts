@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 export type FaqItem = {
   id: string;
   question: string;
@@ -32,7 +33,7 @@ export const DEFAULT_HOME_FAQ: HomeFaqContent = {
     "Zebraliśmy odpowiedzi na najczęstsze pytania, aby ułatwić Państwu znalezienie potrzebnych informacji. Jeśli nie znajdą Państwo odpowiedzi, jesteśmy do dyspozycji.",
   buttonLabel: "Skontaktuj się z nami",
   buttonHref: "/kontakt",
-  imageUrl: "/qa-home.png",
+  imageUrl: "/qa-home.webp",
   imagePositionX: 50,
   imagePositionY: 50,
   overlayOpacity: 42,
@@ -108,6 +109,7 @@ function text(value: unknown, field: string, max: number) {
 }
 
 export function parseHomeFaq(raw: unknown): HomeFaqContent {
+  raw = normalizePublicImages(raw);
   if (!raw || typeof raw !== "object" || Array.isArray(raw))
     throw new HomeFaqValidationError("Nieprawidłowa zawartość FAQ.");
   const r = raw as Record<string, unknown>;

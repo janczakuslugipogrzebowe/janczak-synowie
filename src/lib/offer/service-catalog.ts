@@ -1,3 +1,5 @@
+import { normalizePublicImages } from "../public-images.ts";
+import { parsePageSeo, type PageSeo } from "../seo/schema.ts";
 import {
   OFFER_CATEGORIES,
   OFFER_DEFAULTS,
@@ -14,8 +16,79 @@ export type OfferCategoryRecord = {
   visible: boolean;
   imageUrl: string;
 };
-export type ManagedOfferService = Omit<OfferService, "category"> & { categoryId: string };
-export type ServiceCatalog = { categories: OfferCategoryRecord[]; items: ManagedOfferService[] };
+export const SERVICE_BLOCK_KINDS = [
+  "text",
+  "photo",
+  "steps",
+  "notice",
+  "cards",
+  "gallery",
+  "catalog",
+  "checklist",
+  "faq",
+  "documents",
+  "related",
+  "contact",
+] as const;
+export const SERVICE_BLOCK_ICONS = [
+  "heart",
+  "file",
+  "flower",
+  "phone",
+  "truck",
+  "box",
+  "check",
+  "clock",
+  "location",
+  "info",
+] as const;
+export type ServiceBlockEntry = {
+  title: string;
+  description: string;
+  imageUrl: string;
+  imageAlt: string;
+  icon?: (typeof SERVICE_BLOCK_ICONS)[number];
+};
+export type ServiceBlock = {
+  id: string;
+  kind: (typeof SERVICE_BLOCK_KINDS)[number];
+  title: string;
+  text: string;
+  imageUrl: string;
+  imageAlt: string;
+  items: string[];
+  entries?: ServiceBlockEntry[];
+  enabled?: boolean;
+  eyebrow?: string;
+  tone?: "ivory" | "sand" | "forest";
+  imageSide?: "left" | "right";
+  shape?: "arch" | "soft";
+  positionX?: number;
+  positionY?: number;
+  wave?: boolean;
+  density?: "normal" | "compact";
+};
+export type ManagedOfferService = Omit<OfferService, "category"> & {
+  categoryId: string;
+  seo?: PageSeo;
+  imageAlt?: string;
+  pageLayout?: "editorial" | "photo" | "information" | "catalog";
+  showInMenu?: boolean;
+  blocks?: ServiceBlock[];
+  relatedIds?: string[];
+  albumIds?: string[];
+  documentIds?: string[];
+  slug?: string;
+  slugAliases?: string[];
+  heroEyebrow?: string;
+  heroImageShape?: "arch" | "soft";
+  heroHighlights?: string[];
+};
+export type ServiceCatalog = {
+  categories: OfferCategoryRecord[];
+  items: ManagedOfferService[];
+  retiredSlugs?: string[];
+};
 export class ServiceCatalogValidationError extends Error {
   constructor(message: string) {
     super(message);
@@ -102,7 +175,8 @@ const image = (x: unknown) => {
   return url;
 };
 export function parseServiceCatalog(input: unknown): ServiceCatalog {
-  const root = record(input, ["categories", "items"], "katalog");
+  input = normalizePublicImages(input);
+  const root = record(input, ["categories", "items", "retiredSlugs"], "katalog");
   if (!Array.isArray(root.categories) || root.categories.length > 12 || !root.categories.length)
     throw new ServiceCatalogValidationError("Katalog musi mieć od 1 do 12 kategorii.");
   if (!Array.isArray(root.items) || root.items.length > 60)
@@ -140,6 +214,19 @@ export function parseServiceCatalog(input: unknown): ServiceCatalog {
         "cta",
         "visible",
         "faq",
+        "seo",
+        "imageAlt",
+        "pageLayout",
+        "showInMenu",
+        "blocks",
+        "relatedIds",
+        "albumIds",
+        "documentIds",
+        "slug",
+        "slugAliases",
+        "heroEyebrow",
+        "heroImageShape",
+        "heroHighlights",
       ],
       `usługa ${i + 1}`,
     );
@@ -154,7 +241,150 @@ export function parseServiceCatalog(input: unknown): ServiceCatalog {
       throw new ServiceCatalogValidationError("Nieprawidłowe ustawienia usługi.");
     if (!Array.isArray(a.bullets) || a.bullets.length > 12 || !Array.isArray(a.faq) || a.faq.length > 8)
       throw new ServiceCatalogValidationError("Za dużo punktów lub pytań w usłudze.");
+    if (
+      a.pageLayout !== undefined &&
+      !["editorial", "photo", "information", "catalog"].includes(String(a.pageLayout))
+    )
+      throw new ServiceCatalogValidationError("Niepoprawny układ strony.");
+    if (a.showInMenu !== undefined && typeof a.showInMenu !== "boolean")
+      throw new ServiceCatalogValidationError("Niepoprawna widoczność menu.");
+    const idsList = (raw: unknown) => {
+      if (
+        !Array.isArray(raw) ||
+        raw.length > 12 ||
+        raw.some((x) => typeof x !== "string" || !/^[a-z0-9][a-z0-9-]{0,90}$/.test(x)) ||
+        new Set(raw).size !== raw.length
+      )
+        throw new ServiceCatalogValidationError("Niepoprawne powiązania.");
+      return raw as string[];
+    };
+    let blocks: ServiceBlock[] | undefined;
+    if (a.blocks !== undefined) {
+      if (!Array.isArray(a.blocks) || a.blocks.length > 10)
+        throw new ServiceCatalogValidationError("Maksymalnie 10 dodatkowych sekcji.");
+      blocks = a.blocks.map((raw) => {
+        const b = record(
+          raw,
+          [
+            "id",
+            "kind",
+            "title",
+            "text",
+            "imageUrl",
+            "imageAlt",
+            "items",
+            "entries",
+            "enabled",
+            "eyebrow",
+            "tone",
+            "imageSide",
+            "shape",
+            "positionX",
+            "positionY",
+            "wave",
+            "density",
+          ],
+          "sekcja",
+        );
+        if (
+          !SERVICE_BLOCK_KINDS.includes(b.kind as ServiceBlock["kind"]) ||
+          !Array.isArray(b.items) ||
+          b.items.length > 12
+        )
+          throw new ServiceCatalogValidationError("Niepoprawna sekcja.");
+        const choice = <T extends string>(value: unknown, allowed: readonly T[], label: string): T => {
+          if (!allowed.includes(value as T))
+            throw new ServiceCatalogValidationError("Niepoprawne pole: " + label);
+          return value as T;
+        };
+        const flag = (value: unknown) => {
+          if (typeof value !== "boolean")
+            throw new ServiceCatalogValidationError("Niepoprawna widoczność lub przejście sekcji.");
+          return value;
+        };
+        let entries: ServiceBlockEntry[] | undefined;
+        if (b.entries !== undefined) {
+          if (!Array.isArray(b.entries) || b.entries.length > 12)
+            throw new ServiceCatalogValidationError("Maksymalnie 12 elementów sekcji.");
+          entries = b.entries.map((raw) => {
+            const e = record(raw, ["title", "description", "imageUrl", "imageAlt", "icon"], "element sekcji");
+            return {
+              title: str(e.title, "nazwa elementu", 180, false),
+              description: str(e.description, "opis elementu", 1500, false, true),
+              imageUrl: image(e.imageUrl),
+              imageAlt: str(e.imageAlt, "ALT", 300, false),
+              ...(e.icon !== undefined ? { icon: choice(e.icon, SERVICE_BLOCK_ICONS, "ikona") } : {}),
+            };
+          });
+        }
+        return {
+          id: idOf(b.id),
+          kind: b.kind as ServiceBlock["kind"],
+          title: str(b.title, "nagłówek sekcji", 180, false),
+          text: str(b.text, "tekst sekcji", 4000, false, true),
+          imageUrl: image(b.imageUrl),
+          imageAlt: str(b.imageAlt, "ALT", 300, false),
+          items: b.items.map((v) => str(v, "punkt", 350)),
+          ...(entries !== undefined ? { entries } : {}),
+          ...(b.enabled !== undefined ? { enabled: flag(b.enabled) } : {}),
+          ...(b.eyebrow !== undefined ? { eyebrow: str(b.eyebrow, "nadtytuł", 100, false) } : {}),
+          ...(b.tone !== undefined
+            ? { tone: choice(b.tone, ["ivory", "sand", "forest"] as const, "tło") }
+            : {}),
+          ...(b.imageSide !== undefined
+            ? { imageSide: choice(b.imageSide, ["left", "right"] as const, "położenie zdjęcia") }
+            : {}),
+          ...(b.shape !== undefined ? { shape: choice(b.shape, ["arch", "soft"] as const, "kształt") } : {}),
+          ...(b.positionX !== undefined ? { positionX: pos(b.positionX) } : {}),
+          ...(b.positionY !== undefined ? { positionY: pos(b.positionY) } : {}),
+          ...(b.wave !== undefined ? { wave: flag(b.wave) } : {}),
+          ...(b.density !== undefined
+            ? { density: choice(b.density, ["normal", "compact"] as const, "odstępy") }
+            : {}),
+        };
+      });
+      if (new Set(blocks.map((b) => b.id)).size !== blocks.length)
+        throw new ServiceCatalogValidationError("Powtórzony identyfikator sekcji.");
+    }
+    if (a.heroImageShape !== undefined && !["arch", "soft"].includes(String(a.heroImageShape)))
+      throw new ServiceCatalogValidationError("Niepoprawny kształt zdjęcia hero.");
+    if (a.heroHighlights !== undefined && (!Array.isArray(a.heroHighlights) || a.heroHighlights.length > 3))
+      throw new ServiceCatalogValidationError("Maksymalnie 3 wyróżniki hero.");
+    let seo: PageSeo | undefined;
+    try {
+      if (a.seo !== undefined) seo = parsePageSeo(a.seo);
+    } catch {
+      throw new ServiceCatalogValidationError("Niepoprawne ustawienia SEO usługi.");
+    }
     return {
+      ...(a.slug !== undefined && a.slug !== "" ? { slug: idOf(a.slug) } : {}),
+      ...(a.slugAliases !== undefined
+        ? {
+            slugAliases:
+              Array.isArray(a.slugAliases) && a.slugAliases.length <= 60
+                ? [...new Set(a.slugAliases.map(idOf))]
+                : (() => {
+                    throw new ServiceCatalogValidationError("Za dużo historycznych adresów.");
+                  })(),
+          }
+        : {}),
+      ...(seo ? { seo } : {}),
+      ...(a.heroEyebrow !== undefined
+        ? { heroEyebrow: str(a.heroEyebrow, "nadtytuł hero", 100, false) }
+        : {}),
+      ...(a.heroImageShape !== undefined ? { heroImageShape: a.heroImageShape as "arch" | "soft" } : {}),
+      ...(Array.isArray(a.heroHighlights)
+        ? { heroHighlights: a.heroHighlights.map((x) => str(x, "wyróżnik", 120)) }
+        : {}),
+      ...(blocks ? { blocks } : {}),
+      ...(a.relatedIds !== undefined ? { relatedIds: idsList(a.relatedIds) } : {}),
+      ...(a.albumIds !== undefined ? { albumIds: idsList(a.albumIds) } : {}),
+      ...(a.documentIds !== undefined ? { documentIds: idsList(a.documentIds) } : {}),
+      ...(a.imageAlt !== undefined ? { imageAlt: str(a.imageAlt, "ALT", 300, false) } : {}),
+      ...(a.pageLayout !== undefined
+        ? { pageLayout: a.pageLayout as ManagedOfferService["pageLayout"] }
+        : {}),
+      ...(a.showInMenu !== undefined ? { showInMenu: a.showInMenu as boolean } : {}),
       id: idOf(a.id),
       categoryId,
       title: str(a.title, "nazwa usługi", 140),
@@ -181,7 +411,20 @@ export function parseServiceCatalog(input: unknown): ServiceCatalog {
     throw new ServiceCatalogValidationError("Powtarzający się identyfikator usługi.");
   if (items.some((s) => ids.has(s.id)))
     throw new ServiceCatalogValidationError("Identyfikatory usług i kategorii muszą być różne.");
-  return { categories, items };
+  const retiredSlugs = root.retiredSlugs === undefined ? [] : root.retiredSlugs;
+  if (!Array.isArray(retiredSlugs) || retiredSlugs.length > 2000)
+    throw new ServiceCatalogValidationError("Za dużo historycznych adresów.");
+  const retired = [...new Set(retiredSlugs.map(idOf))];
+  const used = new Set([...ids, ...retired]);
+  for (const item of items) {
+    const routes = new Set([item.id, item.slug ?? item.id, ...(item.slugAliases ?? [])]);
+    for (const route of routes) {
+      if (used.has(route))
+        throw new ServiceCatalogValidationError("Adres jest zajęty lub zarezerwowany: " + route);
+      used.add(route);
+    }
+  }
+  return { categories, items, ...(retired.length ? { retiredSlugs: retired } : {}) };
 }
 export function visibleOfferCategories(data: ServiceCatalog) {
   return data.categories.filter(
@@ -196,4 +439,26 @@ export function categoryCover(category: OfferCategoryRecord, items: ManagedOffer
   return first
     ? { src: first.imageUrl, x: first.imagePositionX, y: first.imagePositionY }
     : { src: "", x: 50, y: 50 };
+}
+
+export const publicServices = (catalog: ServiceCatalog) =>
+  visibleOfferCategories(catalog).flatMap((c) =>
+    catalog.items.filter((s) => s.visible && s.categoryId === c.id),
+  );
+export const servicePath = (s: { id: string; slug?: string }) => `/oferta/${s.slug || s.id}`;
+export const serviceRoutes = (s: ManagedOfferService) => [
+  ...new Set([s.id, s.slug ?? s.id, ...(s.slugAliases ?? [])]),
+];
+export const resolveService = (catalog: ServiceCatalog, slug: string) =>
+  publicServices(catalog).find((s) => serviceRoutes(s).includes(slug));
+export function mergePublishedRoutes(next: ServiceCatalog, previous: ServiceCatalog): ServiceCatalog {
+  const retired = new Set(previous.retiredSlugs ?? []);
+  for (const old of previous.items)
+    if (!next.items.some((s) => s.id === old.id)) for (const route of serviceRoutes(old)) retired.add(route);
+  const items = next.items.map((s) => {
+    const old = previous.items.find((x) => x.id === s.id);
+    const history = old ? serviceRoutes(old).filter((x) => x !== s.id && x !== (s.slug || s.id)) : [];
+    return { ...s, slugAliases: history };
+  });
+  return parseServiceCatalog({ ...next, items, retiredSlugs: [...retired] });
 }

@@ -64,6 +64,7 @@ export default function HomeDocumentsSection({
       <Image
         src={data.imageUrl}
         alt=""
+        data-seo-decorative="true"
         fill
         quality={75}
         loading={preview ? "eager" : "lazy"}

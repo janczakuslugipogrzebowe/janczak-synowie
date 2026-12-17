@@ -62,6 +62,7 @@ export default function HomeObituariesSection({
       <Image
         src={data.imageUrl}
         alt=""
+        data-seo-decorative="true"
         fill
         sizes="100vw"
         quality={75}
@@ -85,7 +86,7 @@ export default function HomeObituariesSection({
         <div className="max-w-[660px]">
           <motion.p
             {...reveal(0)}
-            className="mb-5 flex items-center gap-3 text-[clamp(.7rem,.7cqw,.95rem)] font-bold uppercase tracking-[.26em] text-[#a78453]"
+            className="mb-5 flex items-center gap-3 text-[clamp(.7rem,.7cqw,.95rem)] font-bold uppercase tracking-[.26em] text-[#795a32]"
           >
             <span className="h-px w-9 bg-[#a78453]" />
             {data.eyebrow}

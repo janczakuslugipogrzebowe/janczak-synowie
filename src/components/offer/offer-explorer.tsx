@@ -399,7 +399,8 @@ export default function OfferExplorer({
             el.getBoundingClientRect().top +
               window.scrollY -
               ((window.matchMedia("(min-width: 768px)").matches ? 88 : 78) +
-                (categoryNav.current?.offsetHeight ?? 78) + 16),
+                (categoryNav.current?.offsetHeight ?? 78) +
+                16),
           ),
           behavior: reduced ? "instant" : "smooth",
         });
@@ -433,7 +434,7 @@ export default function OfferExplorer({
       <SubpageContainer className="pb-[clamp(2.1rem,4vw,4.5rem)] pt-[clamp(5.5rem,8vw,9rem)]">
         <div className="grid items-end gap-7 lg:grid-cols-[1.1fr_.65fr] lg:gap-16">
           <div>
-            <span className="mb-6 block text-[.73rem] font-bold uppercase tracking-[.22em] text-[#aa8754]">
+            <span className="mb-6 block text-[.73rem] font-bold uppercase tracking-[.22em] text-[#795a32]">
               {intro.eyebrow}
             </span>
             <h2
@@ -485,7 +486,7 @@ export default function OfferExplorer({
                   >
                     <span
                       aria-hidden="true"
-                      className={category.id === active?.id ? "text-[#e6c996]" : "text-[#a08051]"}
+                      className={category.id === active?.id ? "text-[#e6c996]" : "text-[#795a32]"}
                     >
                       {displayNumber(index + 1)}
                     </span>
@@ -566,7 +567,7 @@ export default function OfferExplorer({
                         hasOpenService && measured?.gridHeight ? `${measured.gridHeight}px` : undefined,
                     }}
                   >
-                    {services.map((item, index) => {
+                    {services.map((item) => {
                       const isOpen = openIds.includes(item.id);
                       return (
                         <ServiceEntry

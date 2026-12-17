@@ -22,8 +22,8 @@ test("Nekrologi reuse the same hero and closing CTA as Galeria and Dokumenty", (
 
 test("Nekrologi have independent default imagery, without modifying Galeria/Dokumenty", () => {
   const schema = source("src/lib/subpages/schema.ts");
-  assert.match(schema, /imageUrl: "\/hero-nekrologi.png"/);
-  assert.match(schema, /imageUrl: "\/bottom-nekrologi.png"/);
+  assert.match(schema, /imageUrl: "\/hero-nekrologi.webp"/);
+  assert.match(schema, /imageUrl: "\/bottom-nekrologi.webp"/);
   assert.match(schema, /if \(slug === "galeria"\) return galleryDefaults\[section\]/);
   assert.match(schema, /if \(slug === "dokumenty"/);
 });
@@ -94,11 +94,12 @@ test("Published obituaries offer accessible, opt-in Facebook and native sharing 
 test("Per-obituary Open Graph images are server-rendered for published CMS records only", () => {
   const page = source("src/app/(site)/nekrologi/[slug]/page.tsx");
   const image = source("src/app/(site)/nekrologi/[slug]/opengraph-image.tsx");
-  assert.match(page, /metadataBase: new URL\(siteUrl\)/);
-  assert.match(page, /alternates: \{ canonical: canonicalPath \}/);
-  assert.match(page, /robots: \{ index: ob\.seoIndex, follow: ob\.seoIndex \}/);
+  const metadata = source("src/lib/seo/metadata.ts");
+  assert.match(metadata, /metadataBase:\s*new URL\(siteUrl\(\)\)/);
+  assert.match(metadata, /alternates:\s*\{\s*canonical:\s*m\.canonical/);
+  assert.match(page, /index: ob\.seoIndex/);
   assert.match(page, /openGraph:/);
-  assert.match(page, /siteName: "Janczak i Synowie/);
+  assert.match(metadata, /siteName:\s*global\.siteName/);
   assert.match(image, /new ImageResponse\(/);
   assert.match(image, /width: 1200, height: 630/);
   assert.match(image, /getPublicObituary\(slug\)/);
@@ -108,12 +109,13 @@ test("Per-obituary Open Graph images are server-rendered for published CMS recor
   assert.match(image, /obituary\.lastName/);
 });
 
-test("Meta's preview crawlers may fetch obituary URLs while Google and others remain disallowed", () => {
+test("Public crawlers can read noindex while admin and API are excluded", () => {
   const robots = source("src/app/robots.ts");
-  assert.match(robots, /facebookexternalhit/);
-  assert.match(robots, /meta-externalagent/);
-  assert.match(robots, /allow: "\/nekrologi\/"/);
-  assert.match(robots, /userAgent: "\*", disallow: "\/"/);
+  const metadata = source("src/lib/seo/metadata.ts");
+  assert.match(robots, /allow: "\/"/);
+  assert.match(robots, /disallow: \["\/admin\/", "\/api\/"\]/);
+  assert.match(metadata, /resolveMetadata\(/);
+  assert.match(source("src/lib/seo/resolve.ts"), /production\s*&&\s*global.enabled\s*&&\s*allowed/);
 });
 
 test("Facebook share URL rejects local/private origins and prefers configured public HTTPS host", () => {

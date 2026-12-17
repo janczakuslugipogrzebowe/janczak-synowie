@@ -22,7 +22,7 @@ export default function ObituaryDetails({
       <div className="relative mx-auto mb-5 flex size-12 items-center justify-center text-[#a3875c]">
         {Icon ? <Icon size={40} strokeWidth={1.25} /> : <span className="h-px w-12 bg-[#b79d75]" />}
       </div>
-      <p className="relative text-[11px] font-bold uppercase tracking-[.26em] text-[#a48c66]">
+      <p className="relative text-[11px] font-bold uppercase tracking-[.26em] text-[#795a32]">
         Z pamięcią i szacunkiem
       </p>
       <h1 className="relative mt-4 break-words font-display text-[clamp(3.1rem,6vw,5.9rem)] font-medium leading-[.96] tracking-[-.035em] text-[#1b2b22]">

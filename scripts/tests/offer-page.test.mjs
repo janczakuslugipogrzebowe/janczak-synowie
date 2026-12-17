@@ -41,7 +41,7 @@ test("catalog has grounded services and a single florist section", () => {
   assert.match(read("src/components/offer/offer-sections.tsx"), /id="kwiaciarnia"/);
 });
 test("strict cms prevents unsafe images, duplicate IDs, unknown properties, oversize catalog and HTML snippets", () => {
-  assert.ok(safeOfferImage("/uslugi1-home.png"));
+  assert.ok(safeOfferImage("/uslugi1-home.webp"));
   assert.equal(safeOfferImage("//evil.test/x.png"), false);
   assert.equal(safeOfferImage("https://evil.test/x.png"), false);
   assert.throws(() => parseOfferSection("intro", { ...OFFER_DEFAULTS.intro, injected: true }));

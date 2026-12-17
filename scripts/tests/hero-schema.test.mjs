@@ -11,8 +11,8 @@ test("reject dangerous links and external images", () => {
   assert.equal(safeHref("/kontakt"), true);
   assert.equal(safeHref("tel:+48605043008"), true);
   assert.equal(safeImageUrl("https://evil.example/bad.png"), false);
-  assert.equal(safeImageUrl("/hero.png"), true);
-  assert.equal(safeImageUrl(`https://file.public.blob.vercel-storage.com/hero.png?foo=";background`), false);
+  assert.equal(safeImageUrl("/hero.webp"), true);
+  assert.equal(safeImageUrl(`https://file.public.blob.vercel-storage.com/hero.webp?foo=";background`), false);
   assert.throws(() => parseHero({ ...DEFAULT_HERO, primaryHref: "javascript:alert(1)" }));
 });
 test("only known fields are accepted", () => {

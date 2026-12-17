@@ -1,3 +1,4 @@
+import { normalizePublicImages } from "../public-images.ts";
 import { safeGalleryImage, type GalleryPhoto, GalleryValidationError } from "./schema";
 
 export type GalleryAlbum = {
@@ -22,7 +23,7 @@ export const DEFAULT_ALBUMS: GalleryAlbum[] = [
   slug: String(id),
   title: String(title),
   description: String(description),
-  coverUrl: `/galeria${image}-home.png`,
+  coverUrl: `/galeria${image}-home.webp`,
   order,
   published: true,
 }));
@@ -39,6 +40,7 @@ export function gallerySlug(value: string) {
 }
 
 export function parseGalleryAlbums(value: unknown): GalleryAlbum[] {
+  value = normalizePublicImages(value);
   if (!Array.isArray(value) || value.length > 60 || JSON.stringify(value).length > 45000)
     throw new GalleryValidationError("Nieprawidłowa lista albumów.");
   const ids = new Set<string>(),
@@ -97,7 +99,7 @@ export function parseGalleryAlbums(value: unknown): GalleryAlbum[] {
 /** For legacy photos without albumId, pair only the known original example image paths. */
 export function galleryPhotoAlbum(photo: GalleryPhoto): string {
   if (photo.albumId !== undefined) return photo.albumId;
-  const n = /^\/galeria([1-6])-home\.png$/.exec(photo.imageUrl)?.[1];
+  const n = /^\/galeria([1-6])-home\.(?:png|webp)$/.exec(photo.imageUrl)?.[1];
   return n
     ? ["trumny-i-urny", "karawan", "kompozycje-kwiatowe", "siedziba", "detale-ceremonii", "sala-pozegnan"][
         Number(n) - 1

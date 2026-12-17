@@ -162,7 +162,7 @@ export function ContactSharedEditor({ section }: { section: "hero" | "bottom" })
       </Field>
       <Field
         label="Zdjęcie w tle"
-        hint={`Plik w public/: ${section === "hero" ? "hero-kontakt.png" : "bottom-kontakt.png"}`}
+        hint={`Plik w public/: ${section === "hero" ? "hero-kontakt.webp" : "bottom-kontakt.webp"}`}
       >
         <input
           className={fieldClass}
