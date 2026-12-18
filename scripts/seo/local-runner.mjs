@@ -172,15 +172,13 @@ async function browserAudit() {
         }
       }
       const imageUrls = new Set(images.map((i) => i.currentSrc));
-      const resources = performance
-        .getEntriesByType("resource")
-        .map((r) => ({
-          url: r.name,
-          bytes: r.encodedBodySize,
-          transfer: r.transferSize,
-          isImage: r.initiatorType === "img" || backgrounds.has(r.name) || imageUrls.has(r.name),
-          background: backgrounds.has(r.name),
-        }));
+      const resources = performance.getEntriesByType("resource").map((r) => ({
+        url: r.name,
+        bytes: r.encodedBodySize,
+        transfer: r.transferSize,
+        isImage: r.initiatorType === "img" || backgrounds.has(r.name) || imageUrls.has(r.name),
+        background: backgrounds.has(r.name),
+      }));
       const metas = Array.from(document.querySelectorAll("meta[name],meta[property]")).map((m) => ({
         key: (m.getAttribute("name") || m.getAttribute("property")).toLowerCase(),
         value: m.getAttribute("content") || "",

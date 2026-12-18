@@ -33,9 +33,10 @@ async function GlobalFooter() {
 }
 
 async function GlobalHeader() {
-  const catalog = await getPublishedOfferServices();
+  const [catalog, settings] = await Promise.all([getPublishedOfferServices(), getPublishedSiteSettings()]);
   return (
     <SiteHeader
+      logo={settings.logo}
       offers={publicServices(catalog)
         .filter((s) => s.showInMenu !== false)
         .map((s) => ({

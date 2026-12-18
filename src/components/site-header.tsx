@@ -1,6 +1,8 @@
 "use client";
 
 import { Suspense, useEffect, useState, useRef, Fragment } from "react";
+import { SiteLogo } from "./site-logo";
+import { DEFAULT_LOGO, type LogoSettings } from "@/lib/settings/schema";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
@@ -21,22 +23,36 @@ type OfferLink = { href: string; label: string; category?: string };
 const navLink =
   "relative inline-flex items-center whitespace-nowrap py-3 text-[11px] font-semibold uppercase tracking-[.08em] transition-colors hover:text-champagne focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-champagne xl:text-xs 3xl:text-sm";
 const navColor = (active: boolean) => (active ? "text-champagne" : "text-white/85");
-export default function SiteHeader({ offers = [] }: { offers?: OfferLink[] }) {
+export default function SiteHeader({
+  offers = [],
+  logo = DEFAULT_LOGO,
+}: {
+  offers?: OfferLink[];
+  logo?: LogoSettings;
+}) {
   return (
-    <Suspense fallback={<SiteHeaderContent pathname="/" offers={offers} />}>
-      <SiteHeaderWithPathname offers={offers} />
+    <Suspense fallback={<SiteHeaderContent pathname="/" offers={offers} logo={logo} />}>
+      <SiteHeaderWithPathname offers={offers} logo={logo} />
     </Suspense>
   );
 }
 
-function SiteHeaderWithPathname({ offers }: { offers: OfferLink[] }) {
+function SiteHeaderWithPathname({ offers, logo }: { offers: OfferLink[]; logo: LogoSettings }) {
   const pathname = usePathname();
   // Remount on client-side navigation to close the mobile menu, including
   // back/forward navigation, without resetting state inside an effect.
-  return <SiteHeaderContent key={pathname} pathname={pathname} offers={offers} />;
+  return <SiteHeaderContent key={pathname} pathname={pathname} offers={offers} logo={logo} />;
 }
 
-function SiteHeaderContent({ pathname, offers }: { pathname: string; offers: OfferLink[] }) {
+function SiteHeaderContent({
+  pathname,
+  offers,
+  logo,
+}: {
+  pathname: string;
+  offers: OfferLink[];
+  logo: LogoSettings;
+}) {
   const onHome = pathname === "/";
   const [scrolled, setScrolled] = useState(false);
   const [opened, setOpened] = useState(false);
@@ -84,13 +100,12 @@ function SiteHeaderContent({ pathname, offers }: { pathname: string; offers: Off
           className={`pointer-events-none absolute inset-0 -z-10 transition-[background-color,backdrop-filter] duration-500 ${surface}`}
         />
         <div className="mx-auto flex h-[78px] w-[min(90%,1680px)] items-center justify-between gap-6 md:h-[88px] 3xl:w-[min(88%,2200px)] 4xl:w-[min(85%,3000px)]">
-          <Link href="/" className="group flex shrink-0 flex-col text-ivory">
-            <span className="font-display text-[27px] font-semibold leading-[.9] tracking-[-.035em] sm:text-[31px] 3xl:text-[36px]">
-              Janczak i Synowie
-            </span>
-            <span className="mt-2 text-[8px] font-bold uppercase tracking-[.32em] text-champagne sm:text-[9px]">
-              Usługi pogrzebowe
-            </span>
+          <Link
+            href="/"
+            className="block min-w-0 max-w-[320px] overflow-hidden"
+            aria-label={`${logo.mode === "image" ? logo.alt : logo.title} – strona główna`}
+          >
+            <SiteLogo logo={logo} />
           </Link>
           <nav
             aria-label="Nawigacja główna"
@@ -207,7 +222,7 @@ function SiteHeaderContent({ pathname, offers }: { pathname: string; offers: Off
           </Link>
           <button
             type="button"
-            className="inline-flex size-11 items-center justify-center rounded-lg border border-white/30 text-ivory xl:hidden"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-lg border border-white/30 text-ivory xl:hidden"
             aria-label={opened ? "Zamknij menu" : "Otwórz menu"}
             aria-expanded={opened}
             aria-controls="mobile-menu"

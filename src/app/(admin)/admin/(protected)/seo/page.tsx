@@ -36,7 +36,7 @@ async function Content() {
         images.filter((i) => imageRecords[i.key]).map((i) => [i.key, imageRecords[i.key]]),
       )}
       company={company}
-      gscConfigured={Boolean(process.env.GSC_CLIENT_EMAIL && process.env.GSC_PRIVATE_KEY_BASE64)}
+      gscConfigured={Boolean(process.env.GSC_CLIENT_ID?.trim() && process.env.GSC_CLIENT_SECRET?.trim())}
       psiConfigured={Boolean(process.env.GOOGLE_PAGESPEED_API_KEY)}
     />
   );

@@ -1,7 +1,8 @@
 "use client";
-import { useState } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { useEffect, useState } from "react";
 import { TbChartBar, TbRefresh, TbExternalLink } from "react-icons/tb";
-import { Field, fieldClass, primaryButton } from "@/components/ui/admin-fields";
+import { Field, fieldClass, primaryButton, subtleButton } from "@/components/ui/admin-fields";
 import type { SeoPage } from "@/lib/seo/registry-types";
 import { External, Metric, Panel, Status, post } from "./shared";
 type MetricRow = { keys?: string[]; clicks: number; impressions: number; ctr: number; position: number };
@@ -146,12 +147,61 @@ export function Performance({ pages, configured }: { pages: SeoPage[]; configure
     </div>
   );
 }
-export function Integrations({ pages, configured }: { pages: SeoPage[]; configured: boolean }) {
+const oauthEndpoint = "/api/admin/seo/gsc";
+type Connection = { connected: boolean; property: string };
+export function Integrations({
+  pages,
+  configured,
+  unsaved,
+}: {
+  pages: SeoPage[];
+  configured: boolean;
+  unsaved: boolean;
+}) {
+  const [connection, setConnection] = useState<Connection | null>(null);
+  const [disconnectOpen, setDisconnectOpen] = useState(false);
+  const [operation, setOperation] = useState("");
+  const connected = connection?.connected === true;
   const [data, setData] = useState<SearchData | null>(null),
     [inspection, setInspection] = useState<Inspection | null>(null),
     [id, setId] = useState(pages[0]?.id ?? ""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  useEffect(() => {
+    if (!configured) return;
+    let active = true;
+    post<Connection>(oauthEndpoint, { action: "status" })
+      .then((status) => {
+        if (active) setConnection(status);
+      })
+      .catch((e) => {
+        if (active) setError(e instanceof Error ? e.message : "Błąd połączenia.");
+      });
+    return () => {
+      active = false;
+    };
+  }, [configured]);
+  async function change(action: "start" | "disconnect") {
+    setError("");
+    setOperation(action);
+    try {
+      if (action === "start") {
+        const { url } = await post<{ url: string }>(oauthEndpoint, { action });
+        window.location.assign(url);
+        return;
+      }
+      await post(oauthEndpoint, { action });
+      setData(null);
+      setInspection(null);
+      setConnection((previous) => (previous ? { ...previous, connected: false } : null));
+      setOperation("");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Błąd połączenia.");
+      setOperation("");
+    }
+  }
+  const waiting = configured && !connection && !error;
+  const locked = busy || !!operation || waiting;
   async function run(inspect: boolean) {
     setBusy(true);
     setError("");
@@ -159,6 +209,7 @@ export function Integrations({ pages, configured }: { pages: SeoPage[]; configur
       if (inspect) {
         setInspection(null);
         const v = await post<{ inspection: Inspection | null }>("/api/admin/seo/search-console", { id });
+        if (!v.inspection) throw new Error("Google nie zwrócił stanu indeksowania dla tego adresu.");
         setInspection(v.inspection);
       } else setData(await post<SearchData>("/api/admin/seo/search-console", {}));
     } catch (e) {
@@ -169,26 +220,75 @@ export function Integrations({ pages, configured }: { pages: SeoPage[]; configur
   }
   return (
     <div className="space-y-5">
+      <ConfirmDialog
+        open={disconnectOpen}
+        title="Rozłączyć Search Console?"
+        description="Panel usunie token tylko z tego środowiska. Zgoda na koncie Google pozostanie aktywna."
+        confirmLabel="Rozłącz"
+        busy={operation === "disconnect"}
+        onCancel={() => setDisconnectOpen(false)}
+        onConfirm={async () => {
+          await change("disconnect");
+          setDisconnectOpen(false);
+        }}
+      />
       <Panel
         title="Google Search Console"
         description="Skuteczność wyszukiwania i stan adresów znany Google."
         action={
-          <Status value={configured ? "ok" : "warning"}>
-            {configured ? "Dane dostępowe ustawione" : "Brak konfiguracji"}
+          <Status value={connected ? "ok" : waiting ? "neutral" : "warning"}>
+            {!configured
+              ? "Brak konfiguracji"
+              : waiting
+                ? "Sprawdzanie…"
+                : connected
+                  ? "Połączenie zapisane"
+                  : connection
+                    ? "Niepołączono"
+                    : "Błąd połączenia"}
           </Status>
         }
       >
         <div className="space-y-4 p-5">
           <p className="text-sm leading-relaxed text-[#526356]">
-            Skonfiguruj serwerowe zmienne GSC_CLIENT_EMAIL, GSC_PRIVATE_KEY_BASE64 oraz opcjonalnie
-            GSC_PROPERTY. Konto usługi musi mieć dostęp do zweryfikowanej domeny, a Search Console API musi
-            być aktywne. Nie wklejaj kluczy w panelu.
+            {!configured
+              ? "Ustaw GSC_CLIENT_ID, GSC_CLIENT_SECRET i GSC_PROPERTY na serwerze."
+              : connected
+                ? `${connection?.property} · Dostęp tylko do odczytu. Połączenie dotyczy tego środowiska.`
+                : "Wybierz konto Google z dostępem do domeny janczak-synowie.pl. Panel poprosi o dostęp tylko do odczytu."}
           </p>
+          {configured && unsaved && (
+            <p className="text-sm text-[#896421]">Zapisz zmiany SEO przed przejściem do Google.</p>
+          )}
           <div className="flex flex-wrap gap-3">
+            {configured && (
+              <button
+                type="button"
+                className={connected ? subtleButton : primaryButton}
+                disabled={locked || unsaved}
+                onClick={() => void change("start")}
+              >
+                {operation === "start"
+                  ? "Przekierowanie…"
+                  : connected
+                    ? "Połącz ponownie"
+                    : "Połącz z Google"}
+              </button>
+            )}
+            {connected && (
+              <button
+                type="button"
+                className={subtleButton}
+                disabled={locked}
+                onClick={() => setDisconnectOpen(true)}
+              >
+                {operation === "disconnect" ? "Rozłączanie…" : "Rozłącz"}
+              </button>
+            )}
             <button
               type="button"
               className={primaryButton}
-              disabled={busy || !configured}
+              disabled={locked || !connected}
               onClick={() => void run(false)}
             >
               <TbChartBar />
@@ -271,6 +371,7 @@ export function Integrations({ pages, configured }: { pages: SeoPage[]; configur
             <Field label="Adres">
               <select
                 className={fieldClass}
+                disabled={locked}
                 value={id}
                 onChange={(e) => {
                   setId(e.target.value);
@@ -286,7 +387,7 @@ export function Integrations({ pages, configured }: { pages: SeoPage[]; configur
             </Field>
             <button
               type="button"
-              disabled={busy || !configured || !id}
+              disabled={locked || !connected || !id}
               className={primaryButton}
               onClick={() => void run(true)}
             >

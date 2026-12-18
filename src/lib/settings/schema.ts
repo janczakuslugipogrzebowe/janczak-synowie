@@ -1,4 +1,86 @@
+export const DEFAULT_LOGO = {
+  mode: "text" as "text" | "image",
+  title: "Janczak i Synowie",
+  subtitle: "Usługi pogrzebowe",
+  font: "display" as "display" | "sans" | "classic",
+  weight: 600,
+  size: 31,
+  spacing: -3.5,
+  uppercase: false,
+  color: "#f6f1e8",
+  accent: "#dfc494",
+  subSize: 9,
+  gap: 8,
+  url: "",
+  alt: "Janczak i Synowie",
+  width: 210,
+  height: 58,
+  contain: true,
+};
+export type LogoSettings = typeof DEFAULT_LOGO;
+export function validLogoUrl(value: string) {
+  if (!value || value.length > 2048 || /[\\\s<>"]/u.test(value)) return false;
+  try {
+    const u = new URL(value, "https://logo.invalid");
+    if (value.startsWith("/"))
+      return (
+        !value.startsWith("//") &&
+        u.origin === "https://logo.invalid" &&
+        /^\/[^?#]+\.(png|webp|svg|jpe?g|avif|gif|ico)$/i.test(u.pathname)
+      );
+    return /^https:\/\//i.test(value) && u.protocol === "https:" && !u.username && !u.password;
+  } catch {
+    return false;
+  }
+}
+function parseLogo(raw: unknown): LogoSettings {
+  const fail = (message = "Sprawdź ustawienia logo."): never => {
+    throw new SettingsValidationError(message);
+  };
+  if (
+    !raw ||
+    typeof raw !== "object" ||
+    Array.isArray(raw) ||
+    Object.keys(raw).some((k) => !Object.hasOwn(DEFAULT_LOGO, k))
+  )
+    return fail();
+  const v = { ...DEFAULT_LOGO, ...raw };
+  for (const k of Object.keys(DEFAULT_LOGO) as (keyof LogoSettings)[]) {
+    if (typeof v[k] !== typeof DEFAULT_LOGO[k]) return fail();
+  }
+  for (const k of ["title", "subtitle", "alt", "url"] as const) {
+    v[k] = v[k].trim();
+    if (/[\u0000-\u001f\u007f]/u.test(v[k])) return fail();
+  }
+  if (!v.title || v.title.length > 60 || v.subtitle.length > 75)
+    return fail("Wpisz nazwę logo (do 60 znaków) i skróć podpis do 75 znaków.");
+  if (v.alt.length > 120 || (v.mode === "image" && !v.alt))
+    return fail("Uzupełnij tekst alternatywny logo (do 120 znaków).");
+  if ((v.url || v.mode === "image") && !validLogoUrl(v.url))
+    return fail("Podaj adres HTTPS lub lokalną ścieżkę do grafiki, np. /logo.webp.");
+  if (
+    !["image", "text"].includes(v.mode) ||
+    !["display", "sans", "classic"].includes(v.font) ||
+    ![400, 500, 600, 700].includes(v.weight) ||
+    ![v.color, v.accent].every((c) => /^#[0-9a-f]{6}$/i.test(c))
+  )
+    return fail();
+  for (const [key, min, max] of [
+    ["size", 16, 46],
+    ["subSize", 8, 16],
+    ["gap", 0, 14],
+    ["width", 30, 320],
+    ["height", 16, 76],
+    ["spacing", -5, 12],
+  ] as const) {
+    const n = v[key];
+    if (!Number.isFinite(n) || n < min || n > max || !Number.isInteger(key === "spacing" ? n * 2 : n))
+      return fail();
+  }
+  return v;
+}
 export type SiteSettings = {
+  logo: LogoSettings;
   companyName: string;
   companyDescription: string;
   addressLine: string;
@@ -13,6 +95,7 @@ export type SiteSettings = {
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  logo: DEFAULT_LOGO,
   companyName: "Janczak i Synowie – Usługi Pogrzebowe",
   companyDescription: "Rodzinna firma pogrzebowa z Żelazkowa",
   addressLine: "Żelazków 119A",
@@ -101,6 +184,10 @@ export function parseSiteSettings(value: unknown): SiteSettings {
   const merged = { ...DEFAULT_SITE_SETTINGS, ...input } as Record<string, unknown>;
   const result = {} as SiteSettings;
   for (const key of allowed as (keyof SiteSettings)[]) {
+    if (key === "logo") {
+      result.logo = parseLogo(merged.logo);
+      continue;
+    }
     const raw = merged[key];
     if (typeof raw !== "string") throw new SettingsValidationError(`Nieprawidłowe pole: ${key}`);
     const v = key === "mapsEmbedUrl" ? (normalizeMapsEmbed(raw) ?? raw.trim()) : raw.trim();

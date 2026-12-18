@@ -1,7 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   TbActivity,
   TbFiles,
@@ -65,7 +65,8 @@ export default function SeoEditor({
 }: Props) {
   const router = useRouter();
   const ed = useCmsEditor("/api/admin/seo", DEFAULT_SEO, parseSeo);
-  const [tab, setTab] = useState<Tab>("health"),
+  const search = useSearchParams();
+  const [tab, setTab] = useState<Tab>(search.get("gsc") === "return" ? "integrations" : "health"),
     [selected, setSelected] = useState(""),
     [imageSelected, setImageSelected] = useState(""),
     [confirm, setConfirm] = useState(false),
@@ -603,7 +604,9 @@ export default function SeoEditor({
             </div>
           )}
           {tab === "performance" && <Performance pages={pages} configured={psiConfigured} />}
-          {tab === "integrations" && <Integrations pages={pages} configured={gscConfigured} />}
+          {tab === "integrations" && (
+            <Integrations pages={pages} configured={gscConfigured} unsaved={ed.unsaved} />
+          )}
         </>
       )}
       <ConfirmDialog

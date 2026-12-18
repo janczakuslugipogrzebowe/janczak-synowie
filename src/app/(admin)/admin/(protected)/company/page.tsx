@@ -1,4 +1,5 @@
 "use client";
+import LogoEditor from "@/components/admin/logo-editor";
 import { useEffect, useMemo, useState } from "react";
 import { TbAlertCircle, TbArrowUpRight, TbRefresh } from "react-icons/tb";
 import {
@@ -19,7 +20,10 @@ import {
 } from "@/components/ui/admin-fields";
 import { notify } from "@/components/ui/toast-provider";
 
-type Group = { title: string; fields: { key: keyof SiteSettings; label: string; placeholder?: string }[] };
+type Group = {
+  title: string;
+  fields: { key: Exclude<keyof SiteSettings, "logo">; label: string; placeholder?: string }[];
+};
 const groups: Group[] = [
   {
     title: "Firma",
@@ -102,7 +106,7 @@ export default function CompanyPage() {
   }, [retry]);
   const unsaved = useMemo(() => JSON.stringify(data) !== JSON.stringify(saved), [data, saved]);
   const unpublished = useMemo(() => JSON.stringify(data) !== JSON.stringify(published), [data, published]);
-  function update(key: keyof SiteSettings, value: string) {
+  function update(key: Exclude<keyof SiteSettings, "logo">, value: string) {
     setData((x) => ({ ...x, [key]: value }));
   }
   async function persist(publish: boolean) {
@@ -151,6 +155,11 @@ export default function CompanyPage() {
       )}
       {state === "ready" && (
         <div className="max-w-[1060px] space-y-5">
+          <LogoEditor
+            logo={data.logo}
+            disabled={busy}
+            onChange={(logo) => setData((prev) => ({ ...prev, logo }))}
+          />
           {groups.map((group) => (
             <section key={group.title} className={`${surfaceClass} p-6 md:p-9`}>
               <h2 className="mb-6 font-display text-[32px] font-semibold">{group.title}</h2>
